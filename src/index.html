@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Croamis - Bipagem & Controle de Embarque</title>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
+    <script src="https://cdn.jsdelivr.net/npm/@ericblade/quagga2/dist/quagga.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 10px;
+            color: #212529;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 16px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            color: #1a73e8;
+            font-size: 20px;
+            margin: 0 0 14px 0;
+            text-align: center;
+        }
+
+        .banner-edicao {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            color: #856404;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 14px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .secao-box {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .secao-titulo {
+            font-size: 14px;
+            font-weight: bold;
+            color: #1a73e8;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #e0e6ed;
+            padding-bottom: 6px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1.5px solid #ccc;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            background: #fff;
+            min-height: 46px;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #1a73e8;
+        }
+
+        input[readonly] {
+            background: #e9ecef;
+            font-weight: bold;
+            color: #1a73e8;
+        }
+
+        .linha-carreta {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-mini {
+            background: #1a73e8;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 0 14px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 14px;
+            min-height: 46px;
+        }
+
+        .tag-carreta,
+        .tag-guia-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #e8f0fe;
+            color: #1a73e8;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            margin: 6px 6px 0 0;
+        }
+
+        .tag-carreta {
+            border: 1px solid #1a73e8;
+        }
+
+        .input-bipagem {
+            border: 3px solid #24b33b !important;
+            background: #f4fbf6 !important;
+            font-weight: bold;
+            font-size: 18px !important;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 8px;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-add-pallet {
+            background: #24b33b;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .btn-camera {
+            background: #1a73e8;
+            color: #fff;
+        }
+
+        .btn-parar-camera {
+            background: #dc3545;
+            color: #fff;
+            display: none;
+        }
+
+        .btn-add-barrow-voo {
+            background: #1a73e8;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            min-height: 40px;
+        }
+
+        .btn-toggle-barrow {
+            background: #e8f0fe;
+            color: #1a73e8;
+            border: 1px solid #1a73e8;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            min-height: 36px;
+        }
+
+        .btn-editar {
+            background: #f59e0b;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            flex: 1;
+            min-height: 40px;
+        }
+
+        .btn-excluir {
+            background: #dc3545;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            min-height: 40px;
+        }
+
+        .camera-box {
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+            border-radius: 10px;
+            margin-top: 10px;
+            display: none;
+            position: relative;
+            border: 3px solid #1a73e8;
+            background: #000;
+        }
+
+        .camera-box video,
+        .camera-box canvas {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover;
+        }
+
+        .linha-laser {
+            position: absolute;
+            top: 50%;
+            left: 5%;
+            width: 90%;
+            height: 3px;
+            background: #ff1744;
+            box-shadow: 0 0 10px #ff1744;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .alerta-toast {
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+            text-align: center;
+        }
+
+        .secao-voos-salvos {
+            margin-top: 22px;
+            border-top: 2px solid #dee2e6;
+            padding-top: 16px;
+        }
+
+        .card-voo-bloco {
+            background: #ffffff;
+            border: 2px solid #1a73e8;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+        }
+
+        .card-voo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 2px solid #e8f0fe;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+
+        .card-voo-titulo {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1a73e8;
+        }
+
+        .painel-add-barrow-inline {
+            background: #eef6ff;
+            border: 2px dashed #1a73e8;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .grid-barrows-voo {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        @media (min-width: 600px) {
+            .grid-barrows-voo {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        .mini-card-barrow,
+        .mini-card-total-voo {
+            border-radius: 8px;
+            padding: 8px 4px;
+            text-align: center;
+        }
+
+        .mini-card-barrow {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+        }
+
+        .mini-card-barrow span {
+            display: block;
+            font-size: 11px;
+            font-weight: bold;
+            color: #475569;
+        }
+
+        .mini-card-barrow strong {
+            font-size: 14px;
+            color: #0f172a;
+        }
+
+        .mini-card-total-voo {
+            background: #d4edda;
+            border: 1.5px solid #24b33b;
+        }
+
+        .mini-card-total-voo span {
+            display: block;
+            font-size: 11px;
+            font-weight: bold;
+            color: #155724;
+        }
+
+        .mini-card-total-voo strong {
+            font-size: 14px;
+            color: #155724;
+        }
+
+        .item-lancamento-voo {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-left: 5px solid #24b33b;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .cabecalho-barrow-sanfona {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 4px 0;
+            flex-wrap: wrap;
+        }
+
+        .item-lancamento-info {
+            flex: 1;
+            min-width: 210px;
+        }
+
+        .item-lancamento-info small {
+            display: block;
+            color: #555;
+            font-size: 12px;
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .badge-conferencia {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffc107;
+            border-radius: 999px;
+            padding: 3px 9px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .badge-conferencia.completo {
+            background: #d4edda;
+            color: #155724;
+            border-color: #24b33b;
+        }
+
+        .conteudo-barrow-sanfona {
+            display: none;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #ced4da;
+        }
+
+        .conteudo-barrow-sanfona.aberto {
+            display: block;
+        }
+
+        .acoes-lancamento {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+
+        @media (min-width: 540px) {
+            .acoes-lancamento {
+                width: auto;
+            }
+        }
+
+        .lista-check-guias {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .chip-check-guia {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            min-height: 36px;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .chip-check-guia.pendente {
+            background-color: #fdecea;
+            border: 1.5px solid #dc3545;
+            color: #842029;
+        }
+
+        .chip-check-guia.conferida {
+            background-color: #d4edda;
+            border: 1.5px solid #24b33b;
+            color: #155724;
+        }
+
+        .chip-check-guia input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            min-height: 18px;
+            margin: 0;
+            cursor: pointer;
+            accent-color: #24b33b;
+        }
+
+        .box-envio-planilha {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 2px solid #dee2e6;
+        }
+
+        .btn-enviar-planilha {
+            background: linear-gradient(135deg, #0f9d58, #1a73e8);
+            color: #fff;
+            font-size: 16px;
+            box-shadow: 0 4px 12px rgba(26, 115, 232, 0.25);
+        }
+
+        .btn-enviar-planilha:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .status-envio-planilha {
+            text-align: center;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 8px;
+            min-height: 20px;
+        }
+
+        .painel-relatorio-acoes {
+            margin-top: 14px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .grid-relatorio-acao {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 8px;
+            align-items: end;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 540px) {
+            .grid-relatorio-acao {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn-baixar-relatorio {
+            background: #b91c1c;
+            color: #fff;
+            margin-top: 0;
+            padding: 12px 16px;
+            white-space: nowrap;
+        }
+
+        .btn-abrir-planilha {
+            background: #e8f0fe;
+            color: #1a73e8;
+            border: 1.5px solid #1a73e8;
+            margin-top: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" id="topo-formulario">
+        <h1>📦 Bipagem & Controle de Embarque</h1>
+
+        <div class="banner-edicao" id="banner-edicao">
+            <span>✏️ MODO EDIÇÃO: Altere os dados e salve abaixo.</span>
+            <button type="button" onclick="cancelarEdicao()"
+                style="background:#856404; color:#fff; border:none; border-radius:8px; padding:8px 12px; cursor:pointer; font-weight:bold;">
+                Cancelar
+            </button>
+        </div>
+
+        <div class="secao-box">
+            <div class="secao-titulo">✈️ Dados do Voo e Conferência</div>
+            <div class="grid-2">
+                <div>
+                    <label>✈️ VOO</label>
+                    <select id="campo-voo" onchange="aoMudarVooTopo(this)">
+                        <option value="LA 3407 (BSB)">LA 3407 (BSB)</option>
+                        <option value="LA 3177 (CGH)">LA 3177 (CGH)</option>
+                        <option value="LA 3119 (GRU)">LA 3119 (GRU)</option>
+                        <option value="CUSTOM">➕ Adicionar voo diferente...</option>
+                    </select>
+                    <input type="text" id="campo-voo-custom" placeholder="Digite o voo (ex: LA 3807 BSB)"
+                        style="display:none; margin-top:8px;" oninput="atualizarOpcoesBarrowTopo()">
+                </div>
+                <div>
+                    <label>📅 DATA</label>
+                    <input type="text" id="campo-data-seguinte" readonly>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <label>🚛 NÚMERO DA CARRETA</label>
+                    <div class="linha-carreta">
+                        <input type="text" id="campo-carreta" list="historico-carretas"
+                            placeholder="Digite ou selecione...">
+                        <button type="button" class="btn-mini" onclick="adicionarCarretaLista()">➕ Add</button>
+                    </div>
+                    <datalist id="historico-carretas"></datalist>
+                    <div id="lista-carretas-atual"></div>
+                </div>
+                <div>
+                    <label>👤 VERIFICADO POR</label>
+                    <input type="text" id="campo-verificado-por" list="historico-conferentes"
+                        placeholder="Digite ou selecione o nome...">
+                    <datalist id="historico-conferentes"></datalist>
+                </div>
+            </div>
+        </div>
+
+        <div class="secao-box">
+            <div class="secao-titulo">🔫 Bipagem de Guias</div>
+            <label>🔍 BIPAR ETIQUETA OU DIGITAR (12 CARACTERES: 957-XXXXXXXX)</label>
+            <input type="text" id="input-guia" class="input-bipagem" placeholder="957-XXXXXXXX" maxlength="12"
+                inputmode="numeric" autofocus>
+
+            <div id="toast-msg" class="alerta-toast"></div>
+
+            <button type="button" class="btn btn-camera" id="btn-abrir-cam-topo"
+                onclick="iniciarCamera1D('camera-container-topo', 'topo')">
+                📷 Escanear
+            </button>
+            <button type="button" class="btn btn-parar-camera" id="btn-fechar-cam-topo" onclick="pararCamera1D()">
+                ⏹️ Fechar Câmera
+            </button>
+
+            <div id="camera-container-topo" class="camera-box">
+                <div class="linha-laser"></div>
+            </div>
+
+            <div style="margin-top: 10px; font-size: 13px; font-weight: bold; color: #1a73e8;">
+                Guias vinculadas a este lançamento: <span id="qtd-guias-atual">0</span>
+            </div>
+            <div id="tags-guias-atual" style="margin-top: 4px; font-size: 12px; color: #333;"></div>
+        </div>
+
+        <div class="secao-box">
+            <div class="secao-titulo">🏋️ Barrow e Peso do Pallet</div>
+            <div class="grid-3">
+                <div>
+                    <label>🛒 Barrow / Posição:</label>
+                    <select id="campo-barrow"></select>
+                </div>
+                <div>
+                    <label>⚖️ Peso Total do Pallet (Kg):</label>
+                    <input type="number" id="campo-peso-pallet" step="0.1" inputmode="decimal" placeholder="Ex: 141.4"
+                        oninput="atualizarPreviewLiquido()">
+                </div>
+                <div>
+                    <label>🪵 Tara do Pallet (Opcional):</label>
+                    <select id="campo-tara" onchange="atualizarPreviewLiquido()">
+                        <option value="">--</option>
+                        <option value="8.6">8,6 kg</option>
+                        <option value="6.6">6,6 kg</option>
+                        <option value="5.5">5,5 kg</option>
+                    </select>
+                </div>
+            </div>
+
+            <div
+                style="font-size: 13px; font-weight: bold; color: #155724; background: #d4edda; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px;">
+                Peso Final Considerado no Voo: <span id="preview-peso-liquido">0.0 kg</span>
+            </div>
+
+            <button type="button" class="btn btn-add-pallet" id="btn-salvar-lancamento"
+                onclick="salvarRegistroPallet()">
+                💾 Salvar Lançamento no Voo
+            </button>
+        </div>
+
+        <div class="secao-voos-salvos">
+            <h2 style="font-size: 17px; color: #1a73e8; margin: 0 0 12px 0;">📋 Resumo Separado por Voo</h2>
+            <div id="container-voos-separados"></div>
+        </div>
+
+        <div class="box-envio-planilha">
+            <button type="button" class="btn btn-enviar-planilha" id="btn-enviar-planilha"
+                onclick="enviarTudoParaPlanilha()">
+                📤 Enviar Todas as Informações para Planilha
+            </button>
+            <div id="status-envio-planilha" class="status-envio-planilha"></div>
+
+            <div class="painel-relatorio-acoes">
+                <div class="grid-relatorio-acao">
+                    <div>
+                        <label for="filtro-data-relatorio">📄 Data do Relatório (Selecionar dia)</label>
+                        <input type="date" id="filtro-data-relatorio">
+                    </div>
+                    <button type="button" class="btn btn-baixar-relatorio" onclick="baixarRelatorioPdfPorData()">
+                        📄 Baixar Relatório PDF
+                    </button>
+                </div>
+
+                <a class="btn btn-abrir-planilha"
+                    href="https://docs.google.com/spreadsheets/d/1t1hkHhu2asMzyrdMnoe-HTFL6CuGn9oouzePkijnoV8/edit"
+                    target="_blank" rel="noopener noreferrer">
+                    🔗 Abrir Planilha no Google Sheets
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CHAVE_STORAGE_EMBARQUE = "croamis_embarque_bipagem_v3";
+        const CHAVE_HIST_CARRETAS = "croamis_hist_carretas_v1";
+        const CHAVE_HIST_CONFERENTES = "croamis_hist_conferentes_v1";
+        const LISTA_BARROWS = ["BARROW 1", "BARROW 2", "BARROW 3", "BARROW 4", "BLK"];
+
+        let registrosEmbarque = [];
+        let guiasPendentes = [];
+        let carretasAtuais = [];
+        let idEmEdicao = null;
+        const barrowsAbertosIds = new Set();
+
+        let cameraAtiva = false;
+        let contextoCameraAtual = null;
+        let ultimaLeituraCam = "";
+        let tempoUltimaLeitura = 0;
+
+        const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycby-1My3lvAoLpuCgO_FljOBSHo9SRaM69-m-DXXrC6OW9PL23mKXVDZlpGFzmFMBfzY/exec";
+
+        async function enviarTudoParaPlanilha() {
+            const statusEl = document.getElementById("status-envio-planilha");
+            const btnEl = document.getElementById("btn-enviar-planilha");
+
+            if (!URL_APPS_SCRIPT || URL_APPS_SCRIPT.startsWith("COLE_")) {
+                alert("⚠️ Cole a URL do seu Google Apps Script na constante URL_APPS_SCRIPT antes de enviar!");
+                return;
+            }
+
+            if (registrosEmbarque.length === 0) {
+                alert("⚠️ Não há nenhum lançamento salvo na tela para enviar!");
+                return;
+            }
+
+            btnEl.disabled = true;
+            btnEl.innerText = "⏳ Enviando para Planilha Google...";
+            statusEl.style.color = "#1a73e8";
+            statusEl.innerText = `Sincronizando ${registrosEmbarque.length} lançamento(s)...`;
+
+            try {
+                await fetch(URL_APPS_SCRIPT, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        acao: "ENVIAR_TUDO",
+                        registros: registrosEmbarque
+                    })
+                });
+
+                const horaEnvio = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+                feedbackSucesso();
+                statusEl.style.color = "#155724";
+                statusEl.innerText = `✅ ${registrosEmbarque.length} lançamento(s) enviados com sucesso às ${horaEnvio}!`;
+            } catch (erro) {
+                feedbackErro();
+                statusEl.style.color = "#842029";
+                statusEl.innerText = "❌ Erro de conexão ao enviar para a planilha. Tente novamente.";
+                console.error(erro);
+            } finally {
+                btnEl.disabled = false;
+                btnEl.innerText = "📤 Enviar Todas as Informações para Planilha";
+            }
+        }
+
+        function formatarInputDateParaBr(isoDate) {
+            if (!isoDate || !isoDate.includes("-")) return "";
+            const [ano, mes, dia] = isoDate.split("-");
+            return `${dia}/${mes}/${ano}`;
+        }
+
+        function formatarBrParaInputDate(brDate) {
+            if (!brDate || !brDate.includes("/")) return "";
+            const [dia, mes, ano] = brDate.split("/");
+            return `${ano}-${mes}-${dia}`;
+        }
+
+        function sincronizarDataRelatorioPadrao() {
+            const inputDataRel = document.getElementById("filtro-data-relatorio");
+            const dataPadraoBr = registrosEmbarque[0]?.data || document.getElementById("campo-data-seguinte").value;
+            const iso = formatarBrParaInputDate(dataPadraoBr);
+            if (iso && !inputDataRel.value) {
+                inputDataRel.value = iso;
+            }
+        }
+
+        function baixarRelatorioPdfPorData() {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                alert("⚠️ Biblioteca de PDF ainda carregando. Verifique sua conexão e tente novamente.");
+                return;
+            }
+
+            const inputDataRel = document.getElementById("filtro-data-relatorio");
+            const dataBrAlvo = inputDataRel.value
+                ? formatarInputDateParaBr(inputDataRel.value)
+                : (registrosEmbarque[0]?.data || document.getElementById("campo-data-seguinte").value);
+
+            const filtrados = registrosEmbarque.filter(r => r.data === dataBrAlvo);
+            if (filtrados.length === 0) {
+                alert(`⚠️ Nenhum lançamento encontrado para a data ${dataBrAlvo}.`);
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+
+            const emissao = new Date().toLocaleString("pt-BR");
+            let pesoTotalDia = 0;
+            let totalGuiasDia = 0;
+            let totalConferidasDia = 0;
+
+            const gruposVoo = {};
+            filtrados.forEach(r => {
+                const peso = Number(r.pesoFinal) || 0;
+                const guiasNorm = (r.guias || []).map(normalizarGuiaItem);
+                pesoTotalDia += peso;
+                totalGuiasDia += guiasNorm.length;
+                totalConferidasDia += guiasNorm.filter(g => g.conferida).length;
+
+                if (!gruposVoo[r.voo]) {
+                    gruposVoo[r.voo] = {
+                        voo: r.voo,
+                        "BARROW 1": 0,
+                        "BARROW 2": 0,
+                        "BARROW 3": 0,
+                        "BARROW 4": 0,
+                        "BLK": 0,
+                        totalPeso: 0,
+                        totalGuias: 0
+                    };
+                }
+                if (gruposVoo[r.voo][r.barrow] !== undefined) {
+                    gruposVoo[r.voo][r.barrow] += peso;
+                }
+                gruposVoo[r.voo].totalPeso += peso;
+                gruposVoo[r.voo].totalGuias += guiasNorm.length;
+            });
+
+            doc.setFillColor(26, 115, 232);
+            doc.rect(0, 0, 297, 22, "F");
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(15);
+            doc.setFont(undefined, "bold");
+            doc.text("CROAMIS - RELATÓRIO DE BIPAGEM E CONTROLE DE EMBARQUE", 14, 10);
+            doc.setFontSize(10);
+            doc.setFont(undefined, "normal");
+            doc.text(`Data de Embarque: ${dataBrAlvo}   |   Gerado em: ${emissao}`, 14, 17);
+
+            doc.setTextColor(33, 37, 41);
+            doc.setFontSize(10);
+            doc.setFont(undefined, "bold");
+            doc.text(
+                `Resumo Geral do Dia: ${Object.keys(gruposVoo).length} Voo(s)  •  ${filtrados.length} Lançamento(s)  •  ${totalConferidasDia}/${totalGuiasDia} Guias Conferidas  •  Peso Total: ${pesoTotalDia.toFixed(1)} kg`,
+                14,
+                29
+            );
+
+            const linhasResumo = Object.values(gruposVoo).map(g => [
+                g.voo,
+                `${g["BARROW 1"].toFixed(1)} kg`,
+                `${g["BARROW 2"].toFixed(1)} kg`,
+                `${g["BARROW 3"].toFixed(1)} kg`,
+                `${g["BARROW 4"].toFixed(1)} kg`,
+                `${g["BLK"].toFixed(1)} kg`,
+                `${g.totalPeso.toFixed(1)} kg`,
+                String(g.totalGuias)
+            ]);
+
+            doc.autoTable({
+                startY: 33,
+                head: [["Voo", "BARROW 1", "BARROW 2", "BARROW 3", "BARROW 4", "BLK", "Total Voo", "Guias"]],
+                body: linhasResumo,
+                theme: "grid",
+                headStyles: { fillColor: [26, 115, 232], textColor: 255, fontStyle: "bold", fontSize: 9 },
+                bodyStyles: { fontSize: 9, textColor: 30 },
+                alternateRowStyles: { fillColor: [244, 248, 254] },
+                margin: { left: 14, right: 14 }
+            });
+
+            const linhasDetalhadas = [...filtrados].reverse().map(r => {
+                const guiasNorm = (r.guias || []).map(normalizarGuiaItem);
+                const awbs = guiasNorm.map(g => `${g.awb}${g.conferida ? " (OK)" : ""}`).join(", ") || "-";
+                const qtdGuias = guiasNorm.length;
+                const qtdConf = guiasNorm.filter(g => g.conferida).length;
+                const confTexto = `${qtdConf}/${qtdGuias} ${qtdGuias > 0 && qtdConf === qtdGuias ? "CONFERIDO" : "PENDENTE"}`;
+
+                return [
+                    r.voo,
+                    r.barrow,
+                    (r.carretas && r.carretas.length) ? r.carretas.join(", ") : "N/I",
+                    r.verificadoPor || "N/I",
+                    awbs,
+                    confTexto,
+                    `${(Number(r.pesoInformado) || 0).toFixed(1)} kg`,
+                    r.tara ? `${Number(r.tara).toFixed(1)} kg` : "--",
+                    `${(Number(r.pesoFinal) || 0).toFixed(1)} kg`
+                ];
+            });
+
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 8,
+                head: [["Voo", "Barrow", "Carreta(s)", "Verificado Por", "Guias (AWB)", "Conferência", "Peso Bruto", "Tara", "Peso Final"]],
+                body: linhasDetalhadas,
+                theme: "grid",
+                headStyles: { fillColor: [36, 179, 59], textColor: 255, fontStyle: "bold", fontSize: 8.5 },
+                bodyStyles: { fontSize: 8, textColor: 30, cellPadding: 2.2 },
+                columnStyles: {
+                    0: { cellWidth: 28 },
+                    1: { cellWidth: 22 },
+                    2: { cellWidth: 22 },
+                    3: { cellWidth: 32 },
+                    4: { cellWidth: 83 },
+                    5: { cellWidth: 28 },
+                    6: { cellWidth: 18 },
+                    7: { cellWidth: 15 },
+                    8: { cellWidth: 21, fontStyle: "bold" }
+                },
+                alternateRowStyles: { fillColor: [248, 249, 250] },
+                margin: { left: 14, right: 14 }
+            });
+
+            const totalPaginas = doc.internal.getNumberOfPages();
+            for (let i = 1; i <= totalPaginas; i++) {
+                doc.setPage(i);
+                doc.setFontSize(8);
+                doc.setTextColor(120);
+                doc.text(`Croamis Embarque • Página ${i} de ${totalPaginas}`, 283, 204, { align: "right" });
+            }
+
+            doc.save(`relatorio_embarque_${dataBrAlvo.replace(/\//g, "-")}.pdf`);
+            feedbackSucesso();
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("campo-data-seguinte").value = obterDataDiaSeguinte();
+            carregarStorage();
+            carregarHistoricos();
+            atualizarOpcoesBarrowTopo();
+            atualizarPreviewLiquido();
+            sincronizarDataRelatorioPadrao();
+
+            configurarInputGuiaPrincipal();
+            configurarInputCarretaPrincipal();
+        });
+
+        function configurarInputGuiaPrincipal() {
+            const inputGuia = document.getElementById("input-guia");
+            let ultimoTempoTecla = 0;
+            let bufferLeitor = "";
+
+            inputGuia.addEventListener("input", (e) => {
+                const agora = Date.now();
+                const intervalo = agora - ultimoTempoTecla;
+                ultimoTempoTecla = agora;
+
+                if (intervalo > 45) {
+                    const nums = inputGuia.value.replace(/\D/g, "").slice(0, 11);
+                    inputGuia.value = nums.length > 3 ? `${nums.slice(0, 3)}-${nums.slice(3)}` : nums;
+                    bufferLeitor = inputGuia.value;
+                } else {
+                    bufferLeitor += (e.data || "");
+                }
+            });
+
+            inputGuia.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    const valorParaProcessar = bufferLeitor.length > 12 ? bufferLeitor : inputGuia.value;
+                    adicionarGuiaPendente(valorParaProcessar);
+                    inputGuia.value = "";
+                    bufferLeitor = "";
+                }
+            });
+        }
+
+        function configurarInputCarretaPrincipal() {
+            const inputCarreta = document.getElementById("campo-carreta");
+            inputCarreta.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    adicionarCarretaLista();
+                }
+            });
+        }
+
+        function obterDataDiaSeguinte() {
+            const amanha = new Date();
+            amanha.setDate(amanha.getDate() + 1);
+            const d = String(amanha.getDate()).padStart(2, "0");
+            const m = String(amanha.getMonth() + 1).padStart(2, "0");
+            return `${d}/${m}/${amanha.getFullYear()}`;
+        }
+
+        function aoMudarVooTopo(select) {
+            const inputCustom = document.getElementById("campo-voo-custom");
+            inputCustom.style.display = select.value === "CUSTOM" ? "block" : "none";
+            if (select.value === "CUSTOM") inputCustom.focus();
+            atualizarOpcoesBarrowTopo();
+        }
+
+        function obterVooSelecionado() {
+            const sel = document.getElementById("campo-voo").value;
+            if (sel === "CUSTOM") {
+                return document.getElementById("campo-voo-custom").value.trim().toUpperCase();
+            }
+            return sel;
+        }
+
+        function obterBarrowsUsados(voo, data, ignorarId = null) {
+            return registrosEmbarque
+                .filter(r => r.voo === voo && r.data === data && r.id !== ignorarId)
+                .map(r => r.barrow);
+        }
+
+        function montarOptionsBarrow(voo, data, ignorarId = null, valorPreferido = null) {
+            const usados = obterBarrowsUsados(voo, data, ignorarId);
+            return LISTA_BARROWS.map(b => {
+                const bloqueado = usados.includes(b);
+                const selecionado = valorPreferido === b ? "selected" : "";
+                return `<option value="${b}" ${bloqueado ? "disabled" : ""} ${selecionado}>${b}${bloqueado ? " (Já lançado)" : ""}</option>`;
+            }).join("");
+        }
+
+        function atualizarOpcoesBarrowTopo(valorPreferido = null) {
+            const selectBarrow = document.getElementById("campo-barrow");
+            const voo = obterVooSelecionado();
+            const data = document.getElementById("campo-data-seguinte").value;
+            const atual = valorPreferido || selectBarrow.value;
+
+            selectBarrow.innerHTML = montarOptionsBarrow(voo, data, idEmEdicao, atual);
+
+            if (selectBarrow.selectedOptions[0]?.disabled) {
+                const primeiraLivre = Array.from(selectBarrow.options).find(opt => !opt.disabled);
+                if (primeiraLivre) selectBarrow.value = primeiraLivre.value;
+            }
+        }
+
+        function carregarHistoricos() {
+            const carretas = JSON.parse(localStorage.getItem(CHAVE_HIST_CARRETAS) || "[]");
+            const conferentes = JSON.parse(localStorage.getItem(CHAVE_HIST_CONFERENTES) || "[]");
+
+            document.getElementById("historico-carretas").innerHTML = carretas.map(c => `<option value="${c}">`).join("");
+            document.getElementById("historico-conferentes").innerHTML = conferentes.map(n => `<option value="${n}">`).join("");
+        }
+
+        function salvarNoHistorico(chave, valor) {
+            if (!valor || valor === "N/I") return;
+            const lista = JSON.parse(localStorage.getItem(chave) || "[]");
+            if (!lista.includes(valor)) {
+                lista.unshift(valor);
+                localStorage.setItem(chave, JSON.stringify(lista.slice(0, 30)));
+                carregarHistoricos();
+            }
+        }
+
+        function adicionarCarretaLista() {
+            const input = document.getElementById("campo-carreta");
+            const val = input.value.trim().toUpperCase();
+            if (!val) return;
+            if (!carretasAtuais.includes(val)) {
+                carretasAtuais.push(val);
+                salvarNoHistorico(CHAVE_HIST_CARRETAS, val);
+            }
+            input.value = "";
+            renderizarCarretasAtuais();
+        }
+
+        function removerCarretaAtual(val) {
+            carretasAtuais = carretasAtuais.filter(c => c !== val);
+            renderizarCarretasAtuais();
+        }
+
+        function renderizarCarretasAtuais() {
+            const box = document.getElementById("lista-carretas-atual");
+            if (carretasAtuais.length === 0) {
+                box.innerHTML = "";
+                return;
+            }
+            box.innerHTML = carretasAtuais.map(c =>
+                `<span class="tag-carreta">🚛 ${c} <button type="button" onclick="removerCarretaAtual('${c}')" style="border:none; background:none; color:#d93025; font-weight:bold; cursor:pointer; font-size:15px;">✕</button></span>`
+            ).join("");
+        }
+
+        function extrairGuiaBase(raw) {
+            const texto = String(raw).trim().toUpperCase();
+            const matchHifen = texto.match(/957[-\s]?(\d{8})/);
+            if (matchHifen) {
+                return `957-${matchHifen[1]}`;
+            }
+            const apenasNumeros = texto.replace(/\D/g, "");
+            if (apenasNumeros.length >= 11 && apenasNumeros.startsWith("957")) {
+                return `${apenasNumeros.slice(0, 3)}-${apenasNumeros.slice(3, 11)}`;
+            }
+            return null;
+        }
+
+        function normalizarGuiaItem(g) {
+            if (typeof g === "string") {
+                return { awb: g, conferida: false };
+            }
+            return { awb: g.awb, conferida: Boolean(g.conferida) };
+        }
+
+        function guiaJaExisteNoVoo(voo, data, awb, ignorarId = null) {
+            return registrosEmbarque.some(reg =>
+                reg.id !== ignorarId &&
+                reg.voo === voo &&
+                reg.data === data &&
+                (reg.guias || []).some(g => normalizarGuiaItem(g).awb === awb)
+            );
+        }
+
+        function adicionarGuiaPendente(codigoBruto) {
+            const awb = extrairGuiaBase(codigoBruto);
+            if (!awb || !/^957-\d{8}$/.test(awb)) {
+                feedbackErro();
+                mostrarToast("⚠️ Guia incompleta ou inválida! Use 957-XXXXXXXX (12 caracteres).", "#f8d7da", "#721c24");
+                return;
+            }
+
+            const vooAtual = obterVooSelecionado();
+            const dataSeguinte = document.getElementById("campo-data-seguinte").value;
+            const jaNaFilaAtual = guiasPendentes.some(g => normalizarGuiaItem(g).awb === awb);
+
+            if (jaNaFilaAtual || guiaJaExisteNoVoo(vooAtual, dataSeguinte, awb, idEmEdicao)) {
+                feedbackErro();
+                mostrarToast(`🚫 BLOQUEADO! Já existe a guia ${awb} bipada neste voo!`, "#f8d7da", "#721c24");
+                return;
+            }
+
+            guiasPendentes.push({ awb, conferida: false });
+            feedbackSucesso();
+            mostrarToast(`✅ Guia ${awb} adicionada!`, "#d4edda", "#155724");
+            renderizarGuiasPendentes();
+        }
+
+        function removerGuiaPendente(awb) {
+            guiasPendentes = guiasPendentes.filter(g => normalizarGuiaItem(g).awb !== awb);
+            renderizarGuiasPendentes();
+        }
+
+        function renderizarGuiasPendentes() {
+            const guiasNorm = guiasPendentes.map(normalizarGuiaItem);
+            document.getElementById("qtd-guias-atual").innerText = guiasNorm.length;
+            const box = document.getElementById("tags-guias-atual");
+            if (guiasNorm.length === 0) {
+                box.innerHTML = `<span style="color:#888; font-style:italic;">Nenhuma guia bipada neste lançamento.</span>`;
+                return;
+            }
+            box.innerHTML = guiasNorm.map(g =>
+                `<span class="tag-guia-chip">
+                    ${g.awb} <button type="button" onclick="removerGuiaPendente('${g.awb}')" style="border:none; background:none; color:#d93025; font-weight:bold; cursor:pointer; font-size:15px;">✕</button>
+                </span>`
+            ).join("");
+        }
+
+        function calcularPesoFinal(pesoRaw = null, taraRaw = null) {
+            const pesoVal = pesoRaw !== null ? pesoRaw : document.getElementById("campo-peso-pallet").value;
+            const taraVal = taraRaw !== null ? taraRaw : document.getElementById("campo-tara").value;
+            const pesoPallet = parseFloat(String(pesoVal).replace(",", ".")) || 0;
+            const tara = taraVal === "" ? 0 : parseFloat(taraVal);
+            const final = pesoPallet - tara;
+            return final > 0 ? final : 0;
+        }
+
+        function atualizarPreviewLiquido() {
+            const final = calcularPesoFinal();
+            document.getElementById("preview-peso-liquido").innerText = `${final.toFixed(1)} kg`;
+        }
+
+        function alternarCheckGuia(registroId, awb) {
+            const reg = registrosEmbarque.find(r => r.id === registroId);
+            if (!reg || !Array.isArray(reg.guias)) return;
+
+            reg.guias = reg.guias.map(g => {
+                const item = normalizarGuiaItem(g);
+                return item.awb === awb ? { ...item, conferida: !item.conferida } : item;
+            });
+
+            salvarStorage();
+        }
+
+        function alternarSanfonaBarrow(id) {
+            if (barrowsAbertosIds.has(id)) {
+                barrowsAbertosIds.delete(id);
+            } else {
+                barrowsAbertosIds.add(id);
+            }
+            renderizarBlocosPorVoo();
+        }
+
+        function carregarStorage() {
+            try {
+                const salvo = localStorage.getItem(CHAVE_STORAGE_EMBARQUE);
+                registrosEmbarque = salvo ? JSON.parse(salvo) : [];
+            } catch (e) {
+                registrosEmbarque = [];
+            }
+            renderizarBlocosPorVoo();
+        }
+
+        function salvarStorage() {
+            localStorage.setItem(CHAVE_STORAGE_EMBARQUE, JSON.stringify(registrosEmbarque));
+            atualizarOpcoesBarrowTopo();
+            renderizarBlocosPorVoo();
+            sincronizarDataRelatorioPadrao();
+        }
+
+        function salvarRegistroPallet() {
+            const voo = obterVooSelecionado();
+            if (!voo) {
+                alert("⚠️ Informe o nome/número do voo!");
+                return;
+            }
+
+            const dataSeguinte = document.getElementById("campo-data-seguinte").value;
+            const selectBarrow = document.getElementById("campo-barrow");
+            const barrow = selectBarrow.value;
+
+            if (!barrow || selectBarrow.selectedOptions[0]?.disabled) {
+                alert("⚠️ Este Barrow já foi lançado neste voo! Use o botão Editar no card abaixo se quiser alterar.");
+                return;
+            }
+
+            const carretaDigitada = document.getElementById("campo-carreta").value.trim().toUpperCase();
+            if (carretaDigitada && !carretasAtuais.includes(carretaDigitada)) {
+                carretasAtuais.push(carretaDigitada);
+                salvarNoHistorico(CHAVE_HIST_CARRETAS, carretaDigitada);
+                document.getElementById("campo-carreta").value = "";
+            }
+
+            const verificadoPor = document.getElementById("campo-verificado-por").value.trim().toUpperCase();
+            if (verificadoPor) {
+                salvarNoHistorico(CHAVE_HIST_CONFERENTES, verificadoPor);
+            }
+
+            const pesoInformado = parseFloat(String(document.getElementById("campo-peso-pallet").value).replace(",", ".")) || 0;
+            const taraSelecionada = document.getElementById("campo-tara").value;
+            const pesoFinal = calcularPesoFinal(pesoInformado, taraSelecionada);
+
+            if (guiasPendentes.length === 0 && pesoInformado <= 0) {
+                alert("⚠️ Bipe ao menos uma guia ou informe o peso do pallet!");
+                return;
+            }
+
+            const dadosRegistro = {
+                id: idEmEdicao || Date.now(),
+                voo,
+                data: dataSeguinte,
+                carretas: [...carretasAtuais],
+                verificadoPor: verificadoPor || "N/I",
+                guias: guiasPendentes.map(normalizarGuiaItem),
+                barrow,
+                pesoInformado,
+                tara: taraSelecionada,
+                pesoFinal
+            };
+
+            if (idEmEdicao) {
+                const idx = registrosEmbarque.findIndex(r => r.id === idEmEdicao);
+                if (idx !== -1) registrosEmbarque[idx] = dadosRegistro;
+                cancelarEdicao(false);
+            } else {
+                registrosEmbarque.unshift(dadosRegistro);
+            }
+
+            pararCamera1D();
+            salvarStorage();
+
+            guiasPendentes = [];
+            document.getElementById("campo-peso-pallet").value = "";
+            document.getElementById("campo-tara").value = "";
+            renderizarCarretasAtuais();
+            renderizarGuiasPendentes();
+            atualizarPreviewLiquido();
+        }
+
+        function editarLancamento(id) {
+            const reg = registrosEmbarque.find(r => r.id === id);
+            if (!reg) return;
+
+            pararCamera1D();
+            idEmEdicao = reg.id;
+
+            const selectVoo = document.getElementById("campo-voo");
+            const opcoesFixas = ["LA 3407 (BSB)", "LA 3177 (CGH)", "LA 3119 (GRU)"];
+            if (opcoesFixas.includes(reg.voo)) {
+                selectVoo.value = reg.voo;
+                document.getElementById("campo-voo-custom").style.display = "none";
+            } else {
+                selectVoo.value = "CUSTOM";
+                const customInput = document.getElementById("campo-voo-custom");
+                customInput.style.display = "block";
+                customInput.value = reg.voo;
+            }
+
+            carretasAtuais = [...(reg.carretas || [])];
+            renderizarCarretasAtuais();
+
+            document.getElementById("campo-verificado-por").value = reg.verificadoPor === "N/I" ? "" : reg.verificadoPor;
+            atualizarOpcoesBarrowTopo(reg.barrow);
+            document.getElementById("campo-peso-pallet").value = reg.pesoInformado || "";
+            document.getElementById("campo-tara").value = reg.tara || "";
+
+            guiasPendentes = (reg.guias || []).map(normalizarGuiaItem);
+            renderizarGuiasPendentes();
+            atualizarPreviewLiquido();
+
+            document.getElementById("banner-edicao").style.display = "flex";
+            document.getElementById("btn-salvar-lancamento").innerText = "✅ Salvar Alterações do Voo";
+            document.getElementById("topo-formulario").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function cancelarEdicao(limparCampos = true) {
+            idEmEdicao = null;
+            document.getElementById("banner-edicao").style.display = "none";
+            document.getElementById("btn-salvar-lancamento").innerText = "💾 Salvar Lançamento no Voo";
+            if (limparCampos) {
+                guiasPendentes = [];
+                carretasAtuais = [];
+                document.getElementById("campo-peso-pallet").value = "";
+                document.getElementById("campo-tara").value = "";
+                renderizarCarretasAtuais();
+                renderizarGuiasPendentes();
+                atualizarPreviewLiquido();
+            }
+            atualizarOpcoesBarrowTopo();
+        }
+
+        function excluirLancamento(id) {
+            if (confirm("Deseja excluir este lançamento?")) {
+                registrosEmbarque = registrosEmbarque.filter(r => r.id !== id);
+                if (idEmEdicao === id) cancelarEdicao();
+                salvarStorage();
+            }
+        }
+
+        function limparVooInteiro(vooNome, dataStr) {
+            if (confirm(`Deseja apagar TODOS os registros do voo ${vooNome} (${dataStr})?`)) {
+                registrosEmbarque = registrosEmbarque.filter(r => !(r.voo === vooNome && r.data === dataStr));
+                salvarStorage();
+            }
+        }
+
+        function renderizarBlocosPorVoo() {
+            const container = document.getElementById("container-voos-separados");
+            if (registrosEmbarque.length === 0) {
+                container.innerHTML = `<div style="text-align:center; color:#888; font-style:italic; padding:16px;">Nenhum lançamento salvo ainda.</div>`;
+                return;
+            }
+
+            const grupos = {};
+            registrosEmbarque.forEach(reg => {
+                const chave = `${reg.voo}__${reg.data}`;
+                if (!grupos[chave]) {
+                    grupos[chave] = { voo: reg.voo, data: reg.data, itens: [] };
+                }
+                grupos[chave].itens.push(reg);
+            });
+
+            container.innerHTML = Object.values(grupos).map(grupo => {
+                const totaisBarrow = {
+                    "BARROW 1": 0,
+                    "BARROW 2": 0,
+                    "BARROW 3": 0,
+                    "BARROW 4": 0,
+                    "BLK": 0
+                };
+                let pesoTotalVoo = 0;
+                let totalGuiasVoo = 0;
+
+                grupo.itens.forEach(item => {
+                    const p = parseFloat(item.pesoFinal) || 0;
+                    if (totaisBarrow[item.barrow] !== undefined) {
+                        totaisBarrow[item.barrow] += p;
+                    }
+                    pesoTotalVoo += p;
+                    totalGuiasVoo += (item.guias || []).length;
+                });
+
+                const refBase = grupo.itens[0] || {};
+                const carretasBase = (refBase.carretas || []).join(", ");
+                const conferenteBase = refBase.verificadoPor && refBase.verificadoPor !== "N/I" ? refBase.verificadoPor : "";
+                const formId = `form-inline-${btoa(unescape(encodeURIComponent(grupo.voo + "_" + grupo.data))).replace(/[^a-zA-Z0-9]/g, "")}`;
+                const camId = `cam-${formId}`;
+                const optionsBarrowInline = montarOptionsBarrow(grupo.voo, grupo.data);
+                const todosBarrowsCheios = obterBarrowsUsados(grupo.voo, grupo.data).length >= LISTA_BARROWS.length;
+
+                return `
+                    <div class="card-voo-bloco">
+                        <div class="card-voo-header">
+                            <div class="card-voo-titulo">✈️ ${grupo.voo} • 📅 ${grupo.data} (${totalGuiasVoo} guias)</div>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                ${!todosBarrowsCheios ? `<button type="button" class="btn-add-barrow-voo" onclick="alternarPainelInline('${formId}')">➕ Add Barrow</button>` : ""}
+                                <button type="button" class="btn-excluir" onclick="limparVooInteiro('${grupo.voo}', '${grupo.data}')">🗑️ Limpar Voo</button>
+                            </div>
+                        </div>
+
+                        <div id="${formId}" class="painel-add-barrow-inline" data-voo="${grupo.voo}" data-data="${grupo.data}">
+                            <div style="font-weight:bold; color:#1a73e8; font-size:14px; margin-bottom:10px;">
+                                🛒 Novo Barrow no voo ${grupo.voo}
+                            </div>
+                            <div class="grid-2" style="margin-bottom:8px;">
+                                <div>
+                                    <label>🚛 Carreta(s) (separe por vírgula):</label>
+                                    <input type="text" class="inline-carretas" list="historico-carretas" value="${carretasBase}" placeholder="Ex: 273, 274">
+                                </div>
+                                <div>
+                                    <label>👤 Verificado Por:</label>
+                                    <input type="text" class="inline-conferente" list="historico-conferentes" value="${conferenteBase}" placeholder="Nome do conferente">
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom:10px;">
+                                <label>🔫 Bipar ou Digitar Guia (12 caracteres: 957-XXXXXXXX):</label>
+                                <input type="text" class="input-bipagem inline-guia" placeholder="957-XXXXXXXX" maxlength="12" inputmode="numeric"
+                                    oninput="handleInputInlineGuia(this)" onkeydown="handleKeyInlineGuia(event, this)">
+
+                                <button type="button" class="btn btn-camera btn-abrir-cam-inline" onclick="iniciarCamera1D('${camId}', '${formId}')">📷 Escanear / Bipar pela Câmera</button>
+                                <button type="button" class="btn btn-parar-camera btn-fechar-cam-inline" onclick="pararCamera1D()">⏹️ Fechar Câmera</button>
+
+                                <div id="${camId}" class="camera-box">
+                                    <div class="linha-laser"></div>
+                                </div>
+
+                                <div class="inline-tags-guias" data-guias="[]" style="margin-top:6px;">
+                                    <span style="color:#888; font-style:italic; font-size:12px;">Nenhuma guia bipada neste barrow.</span>
+                                </div>
+                            </div>
+
+                            <div class="grid-3" style="margin-bottom:10px;">
+                                <div>
+                                    <label>🛒 Barrow (Disponíveis):</label>
+                                    <select class="inline-barrow">${optionsBarrowInline}</select>
+                                </div>
+                                <div>
+                                    <label>⚖️ Peso do Pallet (Kg):</label>
+                                    <input type="number" class="inline-peso" step="0.1" inputmode="decimal" placeholder="Ex: 141.4">
+                                </div>
+                                <div>
+                                    <label>🪵 Tara (Opcional):</label>
+                                    <select class="inline-tara">
+                                        <option value="">--</option>
+                                        <option value="8.6">8,6 kg</option>
+                                        <option value="6.6">6,6 kg</option>
+                                        <option value="5.5">5,5 kg</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div style="display:flex; gap:8px;">
+                                <button type="button" class="btn btn-add-pallet" style="margin-top:0; flex:2;" onclick="salvarBarrowInline('${formId}')">✅ Salvar Novo Barrow</button>
+                                <button type="button" class="btn btn-excluir" style="margin-top:0; flex:1;" onclick="alternarPainelInline('${formId}')">Fechar</button>
+                            </div>
+                        </div>
+
+                        <div class="grid-barrows-voo">
+                            ${Object.keys(totaisBarrow).map(b => `
+                                <div class="mini-card-barrow">
+                                    <span>${b}</span>
+                                    <strong>${totaisBarrow[b].toFixed(1)} kg</strong>
+                                </div>
+                            `).join("")}
+                            <div class="mini-card-total-voo">
+                                <span>TOTAL VOO</span>
+                                <strong>${pesoTotalVoo.toFixed(1)} kg</strong>
+                            </div>
+                        </div>
+
+                        ${grupo.itens.map(item => renderizarItemBarrow(item)).join("")}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderizarItemBarrow(item) {
+            const guiasNorm = (item.guias || []).map(normalizarGuiaItem);
+            const totalGuias = guiasNorm.length;
+            const totalConferidas = guiasNorm.filter(g => g.conferida).length;
+            const estaAberto = barrowsAbertosIds.has(item.id);
+            const tudoConferido = totalGuias > 0 && totalConferidas === totalGuias;
+
+            const checklistHtml = totalGuias === 0
+                ? `<small style="color:#888; font-style:italic;">Nenhuma guia vinculada a este barrow.</small>`
+                : `
+                    <small><strong>Guias do ${item.barrow} (marque as que baterem com a física):</strong></small>
+                    <div class="lista-check-guias">
+                        ${guiasNorm.map(g => `
+                            <label class="chip-check-guia ${g.conferida ? "conferida" : "pendente"}">
+                                <input type="checkbox" ${g.conferida ? "checked" : ""} onchange="alternarCheckGuia(${item.id}, '${g.awb}')">
+                                <span>${g.awb}</span>
+                            </label>
+                        `).join("")}
+                    </div>
+                `;
+
+            return `
+                <div class="item-lancamento-voo">
+                    <div class="cabecalho-barrow-sanfona" onclick="alternarSanfonaBarrow(${item.id})">
+                        <div class="item-lancamento-info">
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <strong>🛒 ${item.barrow} • Peso Final: ${item.pesoFinal.toFixed(1)} kg</strong>
+                                <span class="badge-conferencia ${tudoConferido ? "completo" : ""}">
+                                    ${tudoConferido ? "✅" : "☑️"} ${totalConferidas}/${totalGuias} guias
+                                </span>
+                            </div>
+                            <small>
+                                Tara: ${item.tara ? item.tara + " kg" : "Sem tara (--)"} |
+                                Carreta(s): ${(item.carretas && item.carretas.length) ? item.carretas.join(", ") : "N/I"} |
+                                Verificado por: ${item.verificadoPor}
+                            </small>
+                        </div>
+
+                        <div class="acoes-lancamento" onclick="event.stopPropagation()">
+                            <button type="button" class="btn-toggle-barrow" onclick="alternarSanfonaBarrow(${item.id})">
+                                ${estaAberto ? "🔼 Esconder" : "🔽 Abrir"}
+                            </button>
+                            <button type="button" class="btn-editar" onclick="editarLancamento(${item.id})">✏️ Editar / Subir</button>
+                            <button type="button" class="btn-excluir" onclick="excluirLancamento(${item.id})">❌</button>
+                        </div>
+                    </div>
+
+                    <div class="conteudo-barrow-sanfona ${estaAberto ? "aberto" : ""}">
+                        ${checklistHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function alternarPainelInline(formId) {
+            const painel = document.getElementById(formId);
+            if (!painel) return;
+            pararCamera1D();
+            const vaiAbrir = painel.style.display !== "block";
+            painel.style.display = vaiAbrir ? "block" : "none";
+            if (vaiAbrir) {
+                const selectBarrow = painel.querySelector(".inline-barrow");
+                const primeiraLivre = Array.from(selectBarrow.options).find(opt => !opt.disabled);
+                if (primeiraLivre) selectBarrow.value = primeiraLivre.value;
+            }
+        }
+
+        function handleInputInlineGuia(inputEl) {
+            const nums = inputEl.value.replace(/\D/g, "").slice(0, 11);
+            inputEl.value = nums.length > 3 ? `${nums.slice(0, 3)}-${nums.slice(3)}` : nums;
+        }
+
+        function adicionarGuiaNoPainelInline(painel, codigoBruto) {
+            const awb = extrairGuiaBase(codigoBruto);
+            if (!awb || !/^957-\d{8}$/.test(awb)) {
+                feedbackErro();
+                mostrarToast("⚠️ Guia incompleta ou inválida! Use 957-XXXXXXXX (12 caracteres).", "#f8d7da", "#721c24");
+                return;
+            }
+
+            const voo = painel.dataset.voo;
+            const data = painel.dataset.data;
+            const boxTags = painel.querySelector(".inline-tags-guias");
+            const atuais = JSON.parse(boxTags.dataset.guias || "[]").map(normalizarGuiaItem);
+
+            const jaNaFila = atuais.some(g => g.awb === awb);
+            if (jaNaFila || guiaJaExisteNoVoo(voo, data, awb)) {
+                feedbackErro();
+                mostrarToast(`🚫 BLOQUEADO! Já existe a guia ${awb} neste voo!`, "#f8d7da", "#721c24");
+                return;
+            }
+
+            atuais.push({ awb, conferida: false });
+            renderizarTagsInline(painel, atuais);
+            feedbackSucesso();
+            mostrarToast(`✅ Guia ${awb} adicionada ao barrow!`, "#d4edda", "#155724");
+        }
+
+        function handleKeyInlineGuia(e, inputEl) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                const painel = inputEl.closest(".painel-add-barrow-inline");
+                adicionarGuiaNoPainelInline(painel, inputEl.value);
+                inputEl.value = "";
+            }
+        }
+
+        function renderizarTagsInline(painel, guiasArr) {
+            const norm = guiasArr.map(normalizarGuiaItem);
+            const box = painel.querySelector(".inline-tags-guias");
+            box.dataset.guias = JSON.stringify(norm);
+            if (!norm.length) {
+                box.innerHTML = `<span style="color:#888; font-style:italic; font-size:12px;">Nenhuma guia bipada neste barrow.</span>`;
+                return;
+            }
+            box.innerHTML = norm.map(g =>
+                `<span class="tag-guia-chip">
+                    ${g.awb} <button type="button" onclick="removerGuiaInline(this, '${g.awb}')" style="border:none; background:none; color:#d93025; font-weight:bold; cursor:pointer; font-size:15px;">✕</button>
+                </span>`
+            ).join("");
+        }
+
+        function removerGuiaInline(btn, awb) {
+            const painel = btn.closest(".painel-add-barrow-inline");
+            const atuais = JSON.parse(painel.querySelector(".inline-tags-guias").dataset.guias || "[]").map(normalizarGuiaItem);
+            renderizarTagsInline(painel, atuais.filter(g => g.awb !== awb));
+        }
+
+        function salvarBarrowInline(formId) {
+            const painel = document.getElementById(formId);
+            if (!painel) return;
+
+            const voo = painel.dataset.voo;
+            const data = painel.dataset.data;
+            const selectBarrow = painel.querySelector(".inline-barrow");
+            const barrow = selectBarrow.value;
+
+            if (!barrow || selectBarrow.selectedOptions[0]?.disabled) {
+                alert("⚠️ Este Barrow já foi lançado neste voo!");
+                return;
+            }
+
+            const carretasStr = painel.querySelector(".inline-carretas").value.trim().toUpperCase();
+            const carretas = carretasStr ? carretasStr.split(",").map(c => c.trim()).filter(Boolean) : [];
+            carretas.forEach(c => salvarNoHistorico(CHAVE_HIST_CARRETAS, c));
+
+            const conferente = painel.querySelector(".inline-conferente").value.trim().toUpperCase();
+            if (conferente) salvarNoHistorico(CHAVE_HIST_CONFERENTES, conferente);
+
+            const guias = JSON.parse(painel.querySelector(".inline-tags-guias").dataset.guias || "[]").map(normalizarGuiaItem);
+            const pesoInformado = parseFloat(String(painel.querySelector(".inline-peso").value).replace(",", ".")) || 0;
+            const tara = painel.querySelector(".inline-tara").value;
+            const pesoFinal = calcularPesoFinal(pesoInformado, tara);
+
+            if (guias.length === 0 && pesoInformado <= 0) {
+                alert("⚠️ Bipe ao menos uma guia ou informe o peso do pallet!");
+                return;
+            }
+
+            pararCamera1D();
+
+            registrosEmbarque.unshift({
+                id: Date.now(),
+                voo,
+                data,
+                carretas,
+                verificadoPor: conferente || "N/I",
+                guias,
+                barrow,
+                pesoInformado,
+                tara,
+                pesoFinal
+            });
+
+            salvarStorage();
+        }
+
+        function iniciarCamera1D(containerId, contexto) {
+            pararCamera1D();
+
+            const camContainer = document.getElementById(containerId);
+            if (!camContainer) return;
+
+            camContainer.style.display = "block";
+            contextoCameraAtual = contexto;
+
+            if (contexto === "topo") {
+                document.getElementById("btn-abrir-cam-topo").style.display = "none";
+                document.getElementById("btn-fechar-cam-topo").style.display = "flex";
+            } else {
+                const painel = document.getElementById(contexto);
+                if (painel) {
+                    painel.querySelector(".btn-abrir-cam-inline").style.display = "none";
+                    painel.querySelector(".btn-fechar-cam-inline").style.display = "flex";
+                }
+            }
+
+            Quagga.init({
+                inputStream: {
+                    name: "Live",
+                    type: "LiveStream",
+                    target: camContainer,
+                    constraints: {
+                        facingMode: "environment",
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }
+                },
+                locator: {
+                    patchSize: "medium",
+                    halfSample: true
+                },
+                numOfWorkers: navigator.hardwareConcurrency ? Math.min(navigator.hardwareConcurrency, 4) : 2,
+                decoder: {
+                    readers: ["code_128_reader", "i2of5_reader", "code_39_reader"]
+                },
+                locate: true
+            }, function (err) {
+                if (err) {
+                    alert("Erro ao acessar a câmera do celular: " + err);
+                    pararCamera1D();
+                    return;
+                }
+                Quagga.start();
+                cameraAtiva = true;
+            });
+
+            Quagga.onDetected(function (result) {
+                const code = result?.codeResult?.code;
+                const agora = Date.now();
+                if (code && (code !== ultimaLeituraCam || agora - tempoUltimaLeitura > 1500)) {
+                    ultimaLeituraCam = code;
+                    tempoUltimaLeitura = agora;
+
+                    if (contextoCameraAtual === "topo") {
+                        adicionarGuiaPendente(code);
+                    } else if (contextoCameraAtual) {
+                        const painel = document.getElementById(contextoCameraAtual);
+                        if (painel) adicionarGuiaNoPainelInline(painel, code);
+                    }
+                }
+            });
+        }
+
+        function pararCamera1D() {
+            if (cameraAtiva) {
+                try {
+                    Quagga.offDetected();
+                    Quagga.stop();
+                } catch (e) { }
+                cameraAtiva = false;
+            }
+            document.querySelectorAll(".camera-box").forEach(el => {
+                el.style.display = "none";
+                el.querySelectorAll("video, canvas").forEach(node => node.remove());
+            });
+            document.getElementById("btn-abrir-cam-topo").style.display = "flex";
+            document.getElementById("btn-fechar-cam-topo").style.display = "none";
+            document.querySelectorAll(".btn-abrir-cam-inline").forEach(b => b.style.display = "flex");
+            document.querySelectorAll(".btn-fechar-cam-inline").forEach(b => b.style.display = "none");
+            contextoCameraAtual = null;
+        }
+
+        function mostrarToast(msg, bg, color) {
+            const toast = document.getElementById("toast-msg");
+            toast.style.display = "block";
+            toast.style.background = bg;
+            toast.style.color = color;
+            toast.innerText = msg;
+            clearTimeout(toast.timer);
+            toast.timer = setTimeout(() => { toast.style.display = "none"; }, 2600);
+        }
+
+        function feedbackSucesso() {
+            tocarSom(880, "sine", 0.14);
+            if (navigator.vibrate) navigator.vibrate(100);
+        }
+
+        function feedbackErro() {
+            tocarSom(220, "square", 0.32);
+            if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+        }
+
+        function tocarSom(freq, tipo, duracao) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = tipo;
+                osc.frequency.value = freq;
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + duracao);
+                osc.stop(ctx.currentTime + duracao);
+            } catch (e) { }
+        }
+    </script>
+</body>
+
+</html>
