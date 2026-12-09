@@ -242,12 +242,6 @@
             color: #fff;
         }
 
-        .btn-parar-camera {
-            background: #dc3545;
-            color: #fff;
-            display: none;
-        }
-
         .btn-add-barrow-voo {
             background: #1a73e8;
             color: #fff;
@@ -320,21 +314,59 @@
             cursor: pointer;
         }
 
-        .camera-box {
-            width: 100%;
-            height: 240px;
-            overflow: hidden;
-            border-radius: 10px;
-            margin-top: 10px;
+        /* Overlay de câmera em tela cheia */
+        .overlay-camera-fullscreen {
             display: none;
-            position: relative;
-            border: 2px solid #1a73e8;
-            background: #000;
-            scroll-margin-top: 20px;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000000;
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: space-between;
         }
 
-        .camera-box video,
-        .camera-box canvas {
+        .overlay-camera-fullscreen.ativa {
+            display: flex;
+        }
+
+        .camera-fullscreen-topo {
+            position: relative;
+            z-index: 10002;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            background: rgba(15, 23, 42, 0.85);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .btn-fechar-fullscreen {
+            background: #dc2626;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .camera-fullscreen-viewport {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000000;
+        }
+
+        .camera-fullscreen-viewport video,
+        .camera-fullscreen-viewport canvas {
             width: 100% !important;
             height: 100% !important;
             object-fit: cover;
@@ -342,41 +374,36 @@
 
         .faixa-foco-camera {
             position: absolute;
-            top: 28%;
-            left: 5%;
-            width: 90%;
-            height: 44%;
-            border: 2px dashed rgba(255, 255, 255, 0.75);
-            border-radius: 8px;
-            z-index: 9;
+            top: 26%;
+            left: 4%;
+            width: 92%;
+            height: 48%;
+            border: 2px dashed rgba(255, 255, 255, 0.85);
+            border-radius: 10px;
+            z-index: 10001;
             pointer-events: none;
         }
 
         .linha-laser {
             position: absolute;
             top: 50%;
-            left: 5%;
-            width: 90%;
+            left: 4%;
+            width: 92%;
             height: 3px;
             background: #ff1744;
-            box-shadow: 0 0 10px #ff1744;
-            z-index: 10;
+            box-shadow: 0 0 12px #ff1744;
+            z-index: 10002;
             pointer-events: none;
         }
 
-        .status-camera-leitura {
-            position: absolute;
-            bottom: 6px;
-            left: 8px;
-            right: 8px;
-            background: rgba(15, 23, 42, 0.75);
+        .camera-fullscreen-rodape {
+            position: relative;
+            z-index: 10002;
+            background: rgba(15, 23, 42, 0.9);
             color: #f8fafc;
-            font-size: 11px;
-            padding: 4px 8px;
-            border-radius: 6px;
+            padding: 10px 14px;
             text-align: center;
-            z-index: 11;
-            pointer-events: none;
+            font-size: 12px;
         }
 
         .alerta-toast {
@@ -664,6 +691,20 @@
 </head>
 
 <body>
+    <div id="overlay-camera-fullscreen" class="overlay-camera-fullscreen">
+        <div class="camera-fullscreen-topo">
+            <span>↔️ Gire o celular na horizontal para ler melhor o código</span>
+            <button type="button" class="btn-fechar-fullscreen" onclick="pararCamera1D()">⏹️ Fechar</button>
+        </div>
+        <div id="camera-fullscreen-viewport" class="camera-fullscreen-viewport">
+            <div class="faixa-foco-camera"></div>
+            <div class="linha-laser"></div>
+        </div>
+        <div id="status-camera-leitura" class="camera-fullscreen-rodape">
+            Alinhe a linha vermelha sobre o código de barras
+        </div>
+    </div>
+
     <div class="container" id="topo-formulario">
         <h1>📦 Bipagem & Controle de Embarque</h1>
 
@@ -723,19 +764,9 @@
 
             <div id="toast-msg" class="alerta-toast"></div>
 
-            <button type="button" class="btn btn-camera" id="btn-abrir-cam-topo"
-                onclick="iniciarCamera1D('camera-container-topo', 'topo')">
-                📷 Escanear
+            <button type="button" class="btn btn-camera" id="btn-abrir-cam-topo" onclick="iniciarCamera1D('topo')">
+                📷 Escanear (Tela Cheia)
             </button>
-            <button type="button" class="btn btn-parar-camera" id="btn-fechar-cam-topo" onclick="pararCamera1D()">
-                ⏹️ Fechar Câmera
-            </button>
-
-            <div id="camera-container-topo" class="camera-box">
-                <div class="faixa-foco-camera"></div>
-                <div class="linha-laser"></div>
-                <div class="status-camera-leitura">Aponte o código de barras dentro do quadro</div>
-            </div>
 
             <div style="margin-top: 10px; font-size: 13px; font-weight: bold; color: #1a73e8;">
                 Guias vinculadas a este lançamento: <span id="qtd-guias-atual">0</span>
@@ -1789,7 +1820,6 @@
                 const carretasBase = (refBase.carretas || []).join(", ");
                 const conferenteBase = refBase.verificadoPor && refBase.verificadoPor !== "N/I" ? refBase.verificadoPor : "";
                 const formId = `form-inline-${btoa(unescape(encodeURIComponent(grupo.voo + "_" + grupo.data))).replace(/[^a-zA-Z0-9]/g, "")}`;
-                const camId = `cam-${formId}`;
 
                 return `
                     <div class="card-voo-bloco">
@@ -1821,14 +1851,7 @@
                                 <input type="text" class="input-bipagem inline-guia" placeholder="957-XXXXXXXX" maxlength="17" inputmode="numeric"
                                     oninput="handleInputInlineGuia(this)" onkeydown="handleKeyInlineGuia(event, this)">
 
-                                <button type="button" class="btn btn-camera btn-abrir-cam-inline" onclick="iniciarCamera1D('${camId}', '${formId}')">📷 Escanear / Bipar pela Câmera</button>
-                                <button type="button" class="btn btn-parar-camera btn-fechar-cam-inline" onclick="pararCamera1D()">⏹️ Fechar Câmera</button>
-
-                                <div id="${camId}" class="camera-box">
-                                    <div class="faixa-foco-camera"></div>
-                                    <div class="linha-laser"></div>
-                                    <div class="status-camera-leitura">Aponte o código de barras dentro do quadro</div>
-                                </div>
+                                <button type="button" class="btn btn-camera" onclick="iniciarCamera1D('${formId}')">📷 Escanear (Tela Cheia)</button>
 
                                 <div class="inline-tags-guias" data-guias="[]" style="margin-top:6px;">
                                     <span style="color:#888; font-style:italic; font-size:12px;">Nenhuma guia bipada neste barrow.</span>
@@ -2151,22 +2174,12 @@
             salvarStorage();
         }
 
-        function centralizarCameraNaTela(camContainer) {
-            if (!camContainer) return;
-            requestAnimationFrame(() => {
-                camContainer.scrollIntoView({ behavior: "smooth", block: "center" });
-            });
-            setTimeout(() => {
-                camContainer.scrollIntoView({ behavior: "smooth", block: "center" });
-            }, 350);
-        }
-
-        function processarLeituraDetectada(rawCode, camContainer) {
+        function processarLeituraDetectada(rawCode) {
             if (!cameraAtiva || leituraProcessadaNestaSessao || !rawCode) return;
             const limpo = String(rawCode).trim().toUpperCase();
             if (!limpo) return;
 
-            const statusEl = camContainer?.querySelector(".status-camera-leitura");
+            const statusEl = document.getElementById("status-camera-leitura");
             if (statusEl) {
                 statusEl.innerText = `Lido: ${limpo}`;
             }
@@ -2185,58 +2198,47 @@
             }
         }
 
-        async function iniciarCamera1D(containerId, contexto) {
+        async function iniciarCamera1D(contexto) {
             pararCamera1D();
 
-            const camContainer = document.getElementById(containerId);
-            if (!camContainer) return;
+            const overlay = document.getElementById("overlay-camera-fullscreen");
+            const viewport = document.getElementById("camera-fullscreen-viewport");
+            const statusEl = document.getElementById("status-camera-leitura");
+            if (!overlay || !viewport) return;
 
-            camContainer.style.display = "block";
+            overlay.classList.add("ativa");
             contextoCameraAtual = contexto;
             leituraProcessadaNestaSessao = false;
+            if (statusEl) statusEl.innerText = "Abrindo câmera em tela cheia...";
 
-            const statusEl = camContainer.querySelector(".status-camera-leitura");
-            if (statusEl) statusEl.innerText = "Abrindo câmera...";
+            const constraintsVideo = {
+                facingMode: { ideal: "environment" },
+                width: { min: 1280, ideal: 1920 },
+                height: { min: 720, ideal: 1080 },
+                advanced: [{ focusMode: "continuous" }]
+            };
 
-            if (contexto === "topo") {
-                document.getElementById("btn-abrir-cam-topo").style.display = "none";
-                document.getElementById("btn-fechar-cam-topo").style.display = "flex";
-            } else {
-                const painel = document.getElementById(contexto);
-                if (painel) {
-                    painel.querySelector(".btn-abrir-cam-inline").style.display = "none";
-                    painel.querySelector(".btn-fechar-cam-inline").style.display = "flex";
-                }
-            }
-
-            centralizarCameraNaTela(camContainer);
-
-            // 1) Tenta primeiro a API nativa BarcodeDetector (Chrome/Edge Android)
+            // 1) Tenta BarcodeDetector nativo
             if ("BarcodeDetector" in window) {
                 try {
                     const formatosSuportados = await window.BarcodeDetector.getSupportedFormats();
                     if (formatosSuportados.includes("code_128")) {
                         const stream = await navigator.mediaDevices.getUserMedia({
                             audio: false,
-                            video: {
-                                facingMode: { ideal: "environment" },
-                                width: { ideal: 1920 },
-                                height: { ideal: 1080 }
-                            }
+                            video: constraintsVideo
                         });
 
                         const video = document.createElement("video");
                         video.setAttribute("playsinline", "true");
                         video.muted = true;
                         video.srcObject = stream;
-                        camContainer.insertBefore(video, camContainer.firstChild);
+                        viewport.insertBefore(video, viewport.firstChild);
                         await video.play();
 
                         streamNativoAtual = stream;
                         cameraAtiva = true;
                         modoCameraAtual = "NATIVO";
                         if (statusEl) statusEl.innerText = "Alinhe a linha vermelha sobre o código de barras";
-                        centralizarCameraNaTela(camContainer);
 
                         const detector = new window.BarcodeDetector({
                             formats: ["code_128", "code_39", "ean_13", "itf"]
@@ -2250,13 +2252,13 @@
                                 if (barcodes && barcodes.length > 0) {
                                     for (const item of barcodes) {
                                         if (item.rawValue) {
-                                            processarLeituraDetectada(item.rawValue, camContainer);
+                                            processarLeituraDetectada(item.rawValue);
                                             if (leituraProcessadaNestaSessao) break;
                                         }
                                     }
                                 }
                             } catch (e) { }
-                        }, 130);
+                        }, 120);
                         return;
                     }
                 } catch (e) {
@@ -2264,23 +2266,19 @@
                 }
             }
 
-            // 2) Fallback Quagga2 calibrado para etiquetas densas Code 128
+            // 2) Fallback Quagga2
             modoCameraAtual = "QUAGGA";
             Quagga.init({
                 inputStream: {
                     name: "Live",
                     type: "LiveStream",
-                    target: camContainer,
-                    constraints: {
-                        facingMode: "environment",
-                        width: { min: 1280, ideal: 1920 },
-                        height: { min: 720, ideal: 1080 }
-                    },
+                    target: viewport,
+                    constraints: constraintsVideo,
                     area: {
-                        top: "25%",
-                        right: "5%",
-                        left: "5%",
-                        bottom: "25%"
+                        top: "24%",
+                        right: "4%",
+                        left: "4%",
+                        bottom: "24%"
                     }
                 },
                 locator: {
@@ -2302,12 +2300,11 @@
                 Quagga.start();
                 cameraAtiva = true;
                 if (statusEl) statusEl.innerText = "Alinhe a linha vermelha sobre o código de barras";
-                centralizarCameraNaTela(camContainer);
             });
 
             Quagga.onDetected(function (result) {
                 const code = result?.codeResult?.code;
-                if (code) processarLeituraDetectada(code, camContainer);
+                if (code) processarLeituraDetectada(code);
             });
         }
 
@@ -2332,14 +2329,14 @@
             modoCameraAtual = null;
             leituraProcessadaNestaSessao = false;
 
-            document.querySelectorAll(".camera-box").forEach(el => {
-                el.style.display = "none";
-                el.querySelectorAll("video, canvas").forEach(node => node.remove());
-            });
-            document.getElementById("btn-abrir-cam-topo").style.display = "flex";
-            document.getElementById("btn-fechar-cam-topo").style.display = "none";
-            document.querySelectorAll(".btn-abrir-cam-inline").forEach(b => b.style.display = "flex");
-            document.querySelectorAll(".btn-fechar-cam-inline").forEach(b => b.style.display = "none");
+            const overlay = document.getElementById("overlay-camera-fullscreen");
+            const viewport = document.getElementById("camera-fullscreen-viewport");
+            if (viewport) {
+                viewport.querySelectorAll("video, canvas").forEach(node => node.remove());
+            }
+            if (overlay) {
+                overlay.classList.remove("ativa");
+            }
             contextoCameraAtual = null;
         }
 
