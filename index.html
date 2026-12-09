@@ -614,8 +614,8 @@
         </div>
 
         <div class="secao-box">
-            <div class="secao-titulo">🔫 Bipagem de Guias</div>
-            <label>🔍 BIPAR ETIQUETA OU DIGITAR (12 CARACTERES: 957-XXXXXXXX)</label>
+            <div class="secao-titulo">Bipagem de Guias</div>
+            <label>BIPAR ETIQUETA OU DIGITAR (12 CARACTERES: 957-XXXXXXXX)</label>
             <input type="text" id="input-guia" class="input-bipagem" placeholder="957-XXXXXXXX" maxlength="17"
                 inputmode="numeric" autofocus>
 
@@ -640,19 +640,19 @@
         </div>
 
         <div class="secao-box">
-            <div class="secao-titulo">🏋️ Barrow e Peso do Pallet</div>
+            <div class="secao-titulo">Barrow e Peso do Pallet</div>
             <div class="grid-3">
                 <div>
-                    <label>🛒 Barrow / Posição:</label>
+                    <label>Barrow / Posição:</label>
                     <select id="campo-barrow"></select>
                 </div>
                 <div>
-                    <label>⚖️ Peso Total do Pallet (Kg):</label>
+                    <label>Peso Total do Pallet (Kg):</label>
                     <input type="number" id="campo-peso-pallet" step="0.1" inputmode="decimal" placeholder="Ex: 141.4"
                         oninput="atualizarPreviewLiquido()">
                 </div>
                 <div>
-                    <label>🪵 Tara do Pallet (Opcional):</label>
+                    <label>Tara do Pallet (Opcional):</label>
                     <select id="campo-tara" onchange="atualizarPreviewLiquido()">
                         <option value="">--</option>
                         <option value="8.6">8,6 kg</option>
@@ -720,6 +720,8 @@
         let cameraAtiva = false;
         let contextoCameraAtual = null;
         let leituraProcessadaNestaSessao = false;
+        let ultimoCandidatoCam = "";
+        let contagemCandidatoCam = 0;
 
         const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycby-1My3lvAoLpuCgO_FljOBSHo9SRaM69-m-DXXrC6OW9PL23mKXVDZlpGFzmFMBfzY/exec";
 
@@ -1087,8 +1089,9 @@
             ).join("");
         }
 
-        function formatarGuiaComSufixo(raw, permitirSufixo = false, exigirPrefixo957 = false) {
+        function formatarGuiaComSufixo(raw, permitirSufixo = false) {
             const texto = String(raw || "").trim().toUpperCase();
+            if (!texto) return null;
 
             const matchCom957 = texto.match(/957[-\s]?(\d{8})(?:[-\s]?(\d{1,6}))?/);
             if (matchCom957) {
@@ -1100,10 +1103,8 @@
                 };
             }
 
-            if (exigirPrefixo957) return null;
-
             const apenasNumeros = texto.replace(/\D/g, "");
-            if (apenasNumeros.length >= 8 && apenasNumeros.length <= 14) {
+            if (apenasNumeros.length >= 8 && apenasNumeros.length <= 16) {
                 const awb8 = apenasNumeros.slice(0, 8);
                 const resto = apenasNumeros.slice(8, 14);
                 const raiz = `957-${awb8}`;
@@ -1123,7 +1124,7 @@
         }
 
         function obterRaiz12(awb) {
-            const parsed = formatarGuiaComSufixo(awb, true, false);
+            const parsed = formatarGuiaComSufixo(awb, true);
             return parsed ? parsed.raiz : String(awb).slice(0, 12);
         }
 
@@ -1144,7 +1145,7 @@
         }
 
         function adicionarGuiaPendente(codigoBruto, permitirSufixo = false, vindoDaCamera = false) {
-            const parsed = formatarGuiaComSufixo(codigoBruto, permitirSufixo, vindoDaCamera);
+            const parsed = formatarGuiaComSufixo(codigoBruto, permitirSufixo);
 
             if (!validarParsedGuia(parsed, permitirSufixo)) {
                 if (!vindoDaCamera) {
@@ -1438,7 +1439,7 @@
 
                         <div id="${formId}" class="painel-add-barrow-inline" data-voo="${grupo.voo}" data-data="${grupo.data}">
                             <div style="font-weight:bold; color:#1a73e8; font-size:14px; margin-bottom:10px;">
-                                🛒 Novo Barrow no voo ${grupo.voo}
+                                Novo Barrow no voo ${grupo.voo}
                             </div>
                             <div class="grid-2" style="margin-bottom:8px;">
                                 <div>
@@ -1452,7 +1453,7 @@
                             </div>
 
                             <div style="margin-bottom:10px;">
-                                <label>🔫 Bipar Etiqueta ou Digitar (12 Caracteres: 957-XXXXXXXX):</label>
+                                <label>Bipar Etiqueta ou Digitar (12 Caracteres: 957-XXXXXXXX):</label>
                                 <input type="text" class="input-bipagem inline-guia" placeholder="957-XXXXXXXX" maxlength="17" inputmode="numeric"
                                     oninput="handleInputInlineGuia(this)" onkeydown="handleKeyInlineGuia(event, this)">
 
@@ -1470,15 +1471,15 @@
 
                             <div class="grid-3" style="margin-bottom:10px;">
                                 <div>
-                                    <label>🛒 Barrow (Disponíveis):</label>
+                                    <label>Barrow (Disponíveis):</label>
                                     <select class="inline-barrow">${optionsBarrowInline}</select>
                                 </div>
                                 <div>
-                                    <label>⚖️ Peso do Pallet (Kg):</label>
+                                    <label>Peso do Pallet (Kg):</label>
                                     <input type="number" class="inline-peso" step="0.1" inputmode="decimal" placeholder="Ex: 141.4">
                                 </div>
                                 <div>
-                                    <label>🪵 Tara (Opcional):</label>
+                                    <label>Tara (Opcional):</label>
                                     <select class="inline-tara">
                                         <option value="">--</option>
                                         <option value="8.6">8,6 kg</option>
@@ -1539,7 +1540,7 @@
                     <div class="cabecalho-barrow-sanfona" onclick="alternarSanfonaBarrow(${item.id})">
                         <div class="item-lancamento-info">
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                <strong>🛒 ${item.barrow} • Peso Final: ${item.pesoFinal.toFixed(1)} kg</strong>
+                                <strong>${item.barrow} • Peso Final: ${item.pesoFinal.toFixed(1)} kg</strong>
                                 <span class="badge-conferencia ${tudoConferido ? "completo" : ""}">
                                     ${tudoConferido ? "✅" : "☑️"} ${totalConferidas}/${totalGuias} guias
                                 </span>
@@ -1586,7 +1587,7 @@
         }
 
         function adicionarGuiaNoPainelInline(painel, codigoBruto, permitirSufixo = false, vindoDaCamera = false) {
-            const parsed = formatarGuiaComSufixo(codigoBruto, permitirSufixo, vindoDaCamera);
+            const parsed = formatarGuiaComSufixo(codigoBruto, permitirSufixo);
 
             if (!validarParsedGuia(parsed, permitirSufixo)) {
                 if (!vindoDaCamera) {
@@ -1716,6 +1717,8 @@
             camContainer.style.display = "block";
             contextoCameraAtual = contexto;
             leituraProcessadaNestaSessao = false;
+            ultimoCandidatoCam = "";
+            contagemCandidatoCam = 0;
 
             if (contexto === "topo") {
                 document.getElementById("btn-abrir-cam-topo").style.display = "none";
@@ -1766,17 +1769,29 @@
                 const code = result?.codeResult?.code;
                 if (!code) return;
 
+                const limpo = String(code).trim().toUpperCase();
+                if (limpo === ultimoCandidatoCam) {
+                    contagemCandidatoCam += 1;
+                } else {
+                    ultimoCandidatoCam = limpo;
+                    contagemCandidatoCam = 1;
+                }
+
+                if (contagemCandidatoCam < 2) return;
+
                 let encerrouLeitura = false;
                 if (contextoCameraAtual === "topo") {
-                    encerrouLeitura = adicionarGuiaPendente(code, true, true);
+                    encerrouLeitura = adicionarGuiaPendente(limpo, true, true);
                 } else if (contextoCameraAtual) {
                     const painel = document.getElementById(contextoCameraAtual);
-                    if (painel) encerrouLeitura = adicionarGuiaNoPainelInline(painel, code, true, true);
+                    if (painel) encerrouLeitura = adicionarGuiaNoPainelInline(painel, limpo, true, true);
                 }
 
                 if (encerrouLeitura) {
                     leituraProcessadaNestaSessao = true;
                     pararCamera1D();
+                } else {
+                    contagemCandidatoCam = 0;
                 }
             });
         }
@@ -1790,6 +1805,8 @@
                 cameraAtiva = false;
             }
             leituraProcessadaNestaSessao = false;
+            ultimoCandidatoCam = "";
+            contagemCandidatoCam = 0;
             document.querySelectorAll(".camera-box").forEach(el => {
                 el.style.display = "none";
                 el.querySelectorAll("video, canvas").forEach(node => node.remove());
