@@ -42,8 +42,8 @@
 
         .banner-edicao {
             background: #fff3cd;
-            border: 2px solid #ffc107;
-            color: #856404;
+            border: 1.5px solid #ffc107;
+            color: #664d03;
             padding: 10px 12px;
             border-radius: 10px;
             font-weight: bold;
@@ -70,6 +70,11 @@
             margin-bottom: 10px;
             border-bottom: 1px solid #e0e6ed;
             padding-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .grid-2 {
@@ -81,7 +86,7 @@
 
         .grid-3 {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             gap: 10px;
             margin-bottom: 10px;
         }
@@ -90,20 +95,21 @@
             display: block;
             font-size: 12px;
             font-weight: bold;
-            color: #333;
+            color: #334155;
             margin-bottom: 4px;
         }
 
         input,
         select {
             width: 100%;
-            padding: 12px;
-            border: 1.5px solid #ccc;
+            padding: 11px 12px;
+            border: 1.5px solid #cbd5e1;
             border-radius: 10px;
-            font-size: 16px;
+            font-size: 15px;
             outline: none;
             background: #fff;
-            min-height: 46px;
+            min-height: 44px;
+            color: #1e293b;
         }
 
         input:focus,
@@ -132,7 +138,53 @@
             cursor: pointer;
             white-space: nowrap;
             font-size: 14px;
-            min-height: 46px;
+            min-height: 44px;
+        }
+
+        .btn-add-pallet-linha {
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            min-height: 34px;
+        }
+
+        .btn-add-pallet-linha:hover {
+            background: #f1f5f9;
+        }
+
+        .card-pallet-item {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+        }
+
+        .card-pallet-topo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        .btn-remover-pallet {
+            background: #f8fafc;
+            color: #64748b;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
         }
 
         .tag-carreta,
@@ -150,28 +202,28 @@
         }
 
         .tag-carreta {
-            border: 1px solid #1a73e8;
+            border: 1px solid #bfdbfe;
         }
 
         .input-bipagem {
-            border: 3px solid #24b33b !important;
-            background: #f4fbf6 !important;
+            border: 2px solid #16a34a !important;
+            background: #f8fafc !important;
             font-weight: bold;
-            font-size: 18px !important;
+            font-size: 17px !important;
             text-align: center;
             letter-spacing: 1px;
         }
 
         .btn {
             width: 100%;
-            padding: 14px;
+            padding: 13px;
             border: none;
             border-radius: 10px;
             font-weight: bold;
             font-size: 15px;
             cursor: pointer;
             margin-top: 8px;
-            min-height: 48px;
+            min-height: 46px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -180,9 +232,9 @@
         }
 
         .btn-add-pallet {
-            background: #24b33b;
+            background: #16a34a;
             color: #fff;
-            font-size: 16px;
+            font-size: 15px;
         }
 
         .btn-camera {
@@ -201,48 +253,71 @@
             color: #fff;
             border: none;
             border-radius: 8px;
-            padding: 10px 14px;
+            padding: 9px 12px;
             font-size: 13px;
             font-weight: bold;
             cursor: pointer;
-            min-height: 40px;
+            min-height: 38px;
         }
 
-        .btn-toggle-barrow {
-            background: #e8f0fe;
-            color: #1a73e8;
-            border: 1px solid #1a73e8;
+        .btn-acao-limpa {
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
             border-radius: 8px;
-            padding: 6px 10px;
+            padding: 7px 11px;
             font-size: 12px;
             font-weight: bold;
             cursor: pointer;
             min-height: 36px;
         }
 
-        .btn-editar {
-            background: #f59e0b;
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 12px;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-            flex: 1;
-            min-height: 40px;
+        .btn-acao-limpa:hover {
+            background: #f1f5f9;
         }
 
         .btn-excluir {
-            background: #dc3545;
-            color: #fff;
-            border: none;
+            background: #fff5f5;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
             border-radius: 8px;
-            padding: 10px 12px;
-            font-size: 13px;
+            padding: 7px 11px;
+            font-size: 12px;
             font-weight: bold;
             cursor: pointer;
-            min-height: 40px;
+            min-height: 36px;
+        }
+
+        .painel-subacao {
+            display: none;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+
+        .painel-subacao.aberto {
+            display: block;
+        }
+
+        .check-inline-label {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            color: #334155 !important;
+            cursor: pointer;
+            margin: 6px 0 10px 0 !important;
+        }
+
+        .check-inline-label input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            min-height: 17px;
+            margin: 0;
+            cursor: pointer;
         }
 
         .camera-box {
@@ -253,7 +328,7 @@
             margin-top: 10px;
             display: none;
             position: relative;
-            border: 3px solid #1a73e8;
+            border: 2px solid #1a73e8;
             background: #000;
             scroll-margin-top: 20px;
         }
@@ -263,6 +338,18 @@
             width: 100% !important;
             height: 100% !important;
             object-fit: cover;
+        }
+
+        .faixa-foco-camera {
+            position: absolute;
+            top: 28%;
+            left: 5%;
+            width: 90%;
+            height: 44%;
+            border: 2px dashed rgba(255, 255, 255, 0.75);
+            border-radius: 8px;
+            z-index: 9;
+            pointer-events: none;
         }
 
         .linha-laser {
@@ -277,8 +364,23 @@
             pointer-events: none;
         }
 
+        .status-camera-leitura {
+            position: absolute;
+            bottom: 6px;
+            left: 8px;
+            right: 8px;
+            background: rgba(15, 23, 42, 0.75);
+            color: #f8fafc;
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            text-align: center;
+            z-index: 11;
+            pointer-events: none;
+        }
+
         .alerta-toast {
-            padding: 12px;
+            padding: 11px;
             border-radius: 10px;
             font-weight: bold;
             font-size: 14px;
@@ -295,11 +397,11 @@
 
         .card-voo-bloco {
             background: #ffffff;
-            border: 2px solid #1a73e8;
+            border: 1.5px solid #cbd5e1;
             border-radius: 12px;
             padding: 14px;
             margin-bottom: 18px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
         }
 
         .card-voo-header {
@@ -308,7 +410,7 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 8px;
-            border-bottom: 2px solid #e8f0fe;
+            border-bottom: 1px solid #e2e8f0;
             padding-bottom: 10px;
             margin-bottom: 12px;
         }
@@ -320,8 +422,8 @@
         }
 
         .painel-add-barrow-inline {
-            background: #eef6ff;
-            border: 2px dashed #1a73e8;
+            background: #f8fafc;
+            border: 1.5px dashed #94a3b8;
             border-radius: 12px;
             padding: 12px;
             margin-bottom: 14px;
@@ -349,15 +451,15 @@
         }
 
         .mini-card-barrow {
-            background: #f1f5f9;
-            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
         }
 
         .mini-card-barrow span {
             display: block;
             font-size: 11px;
             font-weight: bold;
-            color: #475569;
+            color: #64748b;
         }
 
         .mini-card-barrow strong {
@@ -366,26 +468,26 @@
         }
 
         .mini-card-total-voo {
-            background: #d4edda;
-            border: 1.5px solid #24b33b;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
         }
 
         .mini-card-total-voo span {
             display: block;
             font-size: 11px;
             font-weight: bold;
-            color: #155724;
+            color: #166534;
         }
 
         .mini-card-total-voo strong {
             font-size: 14px;
-            color: #155724;
+            color: #166534;
         }
 
         .item-lancamento-voo {
-            background: #f8f9fa;
-            border: 1px solid #dee2e6;
-            border-left: 5px solid #24b33b;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #1a73e8;
             border-radius: 10px;
             padding: 12px;
             margin-bottom: 10px;
@@ -397,7 +499,7 @@
             align-items: center;
             gap: 8px;
             cursor: pointer;
-            padding: 4px 0;
+            padding: 2px 0;
             flex-wrap: wrap;
         }
 
@@ -408,34 +510,34 @@
 
         .item-lancamento-info small {
             display: block;
-            color: #555;
+            color: #64748b;
             font-size: 12px;
-            margin-top: 4px;
+            margin-top: 3px;
             line-height: 1.4;
         }
 
         .badge-conferencia {
-            background: #fff3cd;
-            color: #856404;
-            border: 1px solid #ffc107;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
             border-radius: 999px;
-            padding: 3px 9px;
+            padding: 2px 8px;
             font-size: 11px;
             font-weight: bold;
             white-space: nowrap;
         }
 
         .badge-conferencia.completo {
-            background: #d4edda;
-            color: #155724;
-            border-color: #24b33b;
+            background: #dcfce7;
+            color: #166534;
+            border-color: #86efac;
         }
 
         .conteudo-barrow-sanfona {
             display: none;
             margin-top: 8px;
             padding-top: 8px;
-            border-top: 1px dashed #ced4da;
+            border-top: 1px dashed #cbd5e1;
         }
 
         .conteudo-barrow-sanfona.aberto {
@@ -444,8 +546,9 @@
 
         .acoes-lancamento {
             display: flex;
-            gap: 8px;
+            gap: 6px;
             width: 100%;
+            flex-wrap: wrap;
         }
 
         @media (min-width: 540px) {
@@ -471,29 +574,29 @@
             font-weight: bold;
             cursor: pointer;
             user-select: none;
-            min-height: 36px;
+            min-height: 34px;
             transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
 
         .chip-check-guia.pendente {
-            background-color: #fdecea;
-            border: 1.5px solid #dc3545;
-            color: #842029;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #334155;
         }
 
         .chip-check-guia.conferida {
-            background-color: #d4edda;
-            border: 1.5px solid #24b33b;
-            color: #155724;
+            background-color: #dcfce7;
+            border: 1px solid #86efac;
+            color: #166534;
         }
 
         .chip-check-guia input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            min-height: 18px;
+            width: 16px;
+            height: 16px;
+            min-height: 16px;
             margin: 0;
             cursor: pointer;
-            accent-color: #24b33b;
+            accent-color: #16a34a;
         }
 
         .box-envio-planilha {
@@ -503,10 +606,9 @@
         }
 
         .btn-enviar-planilha {
-            background: linear-gradient(135deg, #0f9d58, #1a73e8);
+            background: #1a73e8;
             color: #fff;
-            font-size: 16px;
-            box-shadow: 0 4px 12px rgba(26, 115, 232, 0.25);
+            font-size: 15px;
         }
 
         .btn-enviar-planilha:disabled {
@@ -545,7 +647,7 @@
         }
 
         .btn-baixar-relatorio {
-            background: #b91c1c;
+            background: #334155;
             color: #fff;
             margin-top: 0;
             padding: 12px 16px;
@@ -553,9 +655,9 @@
         }
 
         .btn-abrir-planilha {
-            background: #e8f0fe;
+            background: #ffffff;
             color: #1a73e8;
-            border: 1.5px solid #1a73e8;
+            border: 1px solid #1a73e8;
             margin-top: 0;
         }
     </style>
@@ -566,9 +668,9 @@
         <h1>📦 Bipagem & Controle de Embarque</h1>
 
         <div class="banner-edicao" id="banner-edicao">
-            <span>✏️ MODO EDIÇÃO: Altere os dados e salve abaixo.</span>
+            <span>✏️ MODO EDIÇÃO: Altere guias, pallets ou pesos e salve abaixo.</span>
             <button type="button" onclick="cancelarEdicao()"
-                style="background:#856404; color:#fff; border:none; border-radius:8px; padding:8px 12px; cursor:pointer; font-weight:bold;">
+                style="background:#664d03; color:#fff; border:none; border-radius:8px; padding:7px 11px; cursor:pointer; font-weight:bold;">
                 Cancelar
             </button>
         </div>
@@ -585,7 +687,7 @@
                         <option value="CUSTOM">➕ Adicionar voo diferente...</option>
                     </select>
                     <input type="text" id="campo-voo-custom" placeholder="Digite o voo (ex: LA 3807 BSB)"
-                        style="display:none; margin-top:8px;" oninput="atualizarOpcoesBarrowTopo()">
+                        style="display:none; margin-top:8px;">
                 </div>
                 <div>
                     <label>📅 DATA</label>
@@ -630,7 +732,9 @@
             </button>
 
             <div id="camera-container-topo" class="camera-box">
+                <div class="faixa-foco-camera"></div>
                 <div class="linha-laser"></div>
+                <div class="status-camera-leitura">Aponte o código de barras dentro do quadro</div>
             </div>
 
             <div style="margin-top: 10px; font-size: 13px; font-weight: bold; color: #1a73e8;">
@@ -640,30 +744,28 @@
         </div>
 
         <div class="secao-box">
-            <div class="secao-titulo">Barrow e Peso do Pallet</div>
-            <div class="grid-3">
-                <div>
-                    <label>Barrow / Posição:</label>
-                    <select id="campo-barrow"></select>
-                </div>
-                <div>
-                    <label>Peso Total do Pallet (Kg):</label>
-                    <input type="number" id="campo-peso-pallet" step="0.1" inputmode="decimal" placeholder="Ex: 141.4"
-                        oninput="atualizarPreviewLiquido()">
-                </div>
-                <div>
-                    <label>Tara do Pallet (Opcional):</label>
-                    <select id="campo-tara" onchange="atualizarPreviewLiquido()">
-                        <option value="">--</option>
-                        <option value="8.6">8,6 kg</option>
-                        <option value="6.6">6,6 kg</option>
-                        <option value="5.5">5,5 kg</option>
-                    </select>
-                </div>
+            <div class="secao-titulo">
+                <span>Barrow e Peso do Pallet</span>
+                <button type="button" class="btn-add-pallet-linha" onclick="adicionarLinhaPalletFormulario()">
+                    ➕ Adicionar Pallet
+                </button>
             </div>
 
+            <div style="margin-bottom: 10px;">
+                <label>Barrow / Posição:</label>
+                <select id="campo-barrow">
+                    <option value="BARROW 1">BARROW 1</option>
+                    <option value="BARROW 2">BARROW 2</option>
+                    <option value="BARROW 3">BARROW 3</option>
+                    <option value="BARROW 4">BARROW 4</option>
+                    <option value="BLK">BLK</option>
+                </select>
+            </div>
+
+            <div id="lista-pallets-formulario"></div>
+
             <div
-                style="font-size: 13px; font-weight: bold; color: #155724; background: #d4edda; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px;">
+                style="font-size: 13px; font-weight: bold; color: #166534; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px;">
                 Peso Final Considerado no Voo: <span id="preview-peso-liquido">0.0 kg</span>
             </div>
 
@@ -706,7 +808,7 @@
     </div>
 
     <script>
-        const CHAVE_STORAGE_EMBARQUE = "croamis_embarque_bipagem_v3";
+        const CHAVE_STORAGE_EMBARQUE = "croamis_embarque_bipagem_v4";
         const CHAVE_HIST_CARRETAS = "croamis_hist_carretas_v1";
         const CHAVE_HIST_CONFERENTES = "croamis_hist_conferentes_v1";
         const LISTA_BARROWS = ["BARROW 1", "BARROW 2", "BARROW 3", "BARROW 4", "BLK"];
@@ -714,16 +816,303 @@
         let registrosEmbarque = [];
         let guiasPendentes = [];
         let carretasAtuais = [];
+        let palletsFormulario = [];
         let idEmEdicao = null;
         const barrowsAbertosIds = new Set();
+        const transferenciasAbertasIds = new Set();
+        const novosPalletsSalvosIds = new Set();
 
         let cameraAtiva = false;
         let contextoCameraAtual = null;
         let leituraProcessadaNestaSessao = false;
-        let ultimoCandidatoCam = "";
-        let contagemCandidatoCam = 0;
+        let streamNativoAtual = null;
+        let timerDetectorNativo = null;
+        let modoCameraAtual = null;
 
         const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycby-1My3lvAoLpuCgO_FljOBSHo9SRaM69-m-DXXrC6OW9PL23mKXVDZlpGFzmFMBfzY/exec";
+
+        function criarPalletObj(pesoInformado = "", tara = "", descricao = "") {
+            const pInf = parseFloat(String(pesoInformado).replace(",", ".")) || 0;
+            const tr = tara === "" ? 0 : parseFloat(tara);
+            const pesoFinal = pInf > 0 ? Math.max(0, pInf - tr) : 0;
+            return {
+                uid: Date.now() + Math.floor(Math.random() * 10000),
+                descricao,
+                pesoInformado: pesoInformado === "" ? "" : pInf,
+                tara: tara || "",
+                pesoFinal
+            };
+        }
+
+        function recalcularPalletObj(p) {
+            const pInf = parseFloat(String(p.pesoInformado).replace(",", ".")) || 0;
+            const tr = p.tara === "" ? 0 : parseFloat(p.tara);
+            p.pesoInformado = pInf;
+            p.pesoFinal = pInf > 0 ? Math.max(0, pInf - tr) : 0;
+            return p;
+        }
+
+        function obterPalletsDoRegistro(reg) {
+            if (Array.isArray(reg.pallets) && reg.pallets.length > 0) {
+                return reg.pallets.map(p => ({
+                    uid: p.uid || (Date.now() + Math.random()),
+                    descricao: p.descricao || "",
+                    pesoInformado: Number(p.pesoInformado) || 0,
+                    tara: p.tara || "",
+                    pesoFinal: Number(p.pesoFinal) || 0
+                }));
+            }
+            return [criarPalletObj(reg.pesoInformado || 0, reg.tara || "", reg.mercadoria || "")];
+        }
+
+        function sincronizarTotaisRegistro(reg) {
+            const pallets = obterPalletsDoRegistro(reg).map(recalcularPalletObj);
+            reg.pallets = pallets;
+            reg.pesoInformado = pallets.reduce((acc, p) => acc + (Number(p.pesoInformado) || 0), 0);
+            reg.pesoFinal = pallets.reduce((acc, p) => acc + (Number(p.pesoFinal) || 0), 0);
+            reg.tara = pallets.length === 1 ? pallets[0].tara : "";
+            return reg;
+        }
+
+        function descontarPesoDosPallets(reg, pesoRetirar) {
+            sincronizarTotaisRegistro(reg);
+            const totalDisp = Number(reg.pesoFinal) || 0;
+            if (pesoRetirar > totalDisp + 0.001) return false;
+
+            let restante = pesoRetirar;
+            for (const p of reg.pallets) {
+                if (restante <= 0.0001) break;
+                const dispP = Number(p.pesoFinal) || 0;
+                if (dispP <= 0) continue;
+                const tirarP = Math.min(dispP, restante);
+                const taraP = p.tara === "" ? 0 : parseFloat(p.tara);
+                const novoFinalP = Math.max(0, dispP - tirarP);
+                p.pesoInformado = novoFinalP > 0 ? Number((novoFinalP + taraP).toFixed(2)) : 0;
+                recalcularPalletObj(p);
+                restante = Number((restante - tirarP).toFixed(4));
+            }
+            sincronizarTotaisRegistro(reg);
+            return true;
+        }
+
+        function adicionarPesoAoRegistro(reg, pesoAdicionar) {
+            sincronizarTotaisRegistro(reg);
+            const alvo = reg.pallets[reg.pallets.length - 1];
+            if (alvo) {
+                alvo.pesoInformado = Number(((Number(alvo.pesoInformado) || 0) + pesoAdicionar).toFixed(2));
+                recalcularPalletObj(alvo);
+            } else {
+                reg.pallets.push(criarPalletObj(pesoAdicionar, "", ""));
+            }
+            sincronizarTotaisRegistro(reg);
+        }
+
+        function adicionarLinhaPalletFormulario(dados = null) {
+            const novo = dados
+                ? criarPalletObj(dados.pesoInformado, dados.tara, dados.descricao)
+                : criarPalletObj("", "", "");
+            palletsFormulario.push(novo);
+            renderizarPalletsFormulario();
+            atualizarPreviewLiquido();
+        }
+
+        function removerLinhaPalletFormulario(uid) {
+            if (palletsFormulario.length <= 1) {
+                palletsFormulario = [criarPalletObj("", "", "")];
+            } else {
+                palletsFormulario = palletsFormulario.filter(p => p.uid !== uid);
+            }
+            renderizarPalletsFormulario();
+            atualizarPreviewLiquido();
+        }
+
+        function atualizarCampoPalletFormulario(uid, campo, valor) {
+            const item = palletsFormulario.find(p => p.uid === uid);
+            if (!item) return;
+            if (campo === "pesoInformado") {
+                item.pesoInformado = valor === "" ? "" : (parseFloat(String(valor).replace(",", ".")) || 0);
+            } else {
+                item[campo] = valor;
+            }
+            const pInf = parseFloat(String(item.pesoInformado).replace(",", ".")) || 0;
+            const tr = item.tara === "" ? 0 : parseFloat(item.tara);
+            item.pesoFinal = pInf > 0 ? Math.max(0, pInf - tr) : 0;
+
+            const spanSub = document.querySelector(`[data-pallet-liquido="${uid}"]`);
+            if (spanSub) spanSub.innerText = `${item.pesoFinal.toFixed(1)} kg`;
+            atualizarPreviewLiquido();
+        }
+
+        function renderizarPalletsFormulario() {
+            const box = document.getElementById("lista-pallets-formulario");
+            if (!box) return;
+            box.innerHTML = palletsFormulario.map((p, idx) => {
+                const pInf = parseFloat(String(p.pesoInformado).replace(",", ".")) || 0;
+                const tr = p.tara === "" ? 0 : parseFloat(p.tara);
+                const liq = pInf > 0 ? Math.max(0, pInf - tr) : 0;
+                return `
+                    <div class="card-pallet-item">
+                        <div class="card-pallet-topo">
+                            <span>Pallet ${idx + 1} • Líquido: <span data-pallet-liquido="${p.uid}">${liq.toFixed(1)} kg</span></span>
+                            ${palletsFormulario.length > 1
+                        ? `<button type="button" class="btn-remover-pallet" onclick="removerLinhaPalletFormulario(${p.uid})">Remover</button>`
+                        : ""}
+                        </div>
+                        <div class="grid-2" style="margin-bottom:0;">
+                            <div>
+                                <label>Peso Total do Pallet (Kg):</label>
+                                <input type="number" step="0.1" inputmode="decimal" placeholder="Ex: 141.4"
+                                    value="${p.pesoInformado === "" ? "" : p.pesoInformado}"
+                                    oninput="atualizarCampoPalletFormulario(${p.uid}, 'pesoInformado', this.value)">
+                            </div>
+                            <div>
+                                <label>Tara do Pallet (Opcional):</label>
+                                <select onchange="atualizarCampoPalletFormulario(${p.uid}, 'tara', this.value)">
+                                    <option value="" ${p.tara === "" ? "selected" : ""}>--</option>
+                                    <option value="8.6" ${p.tara === "8.6" ? "selected" : ""}>8,6 kg</option>
+                                    <option value="6.6" ${p.tara === "6.6" ? "selected" : ""}>6,6 kg</option>
+                                    <option value="5.5" ${p.tara === "5.5" ? "selected" : ""}>5,5 kg</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function atualizarPreviewLiquido() {
+            const total = palletsFormulario.reduce((acc, p) => {
+                const pInf = parseFloat(String(p.pesoInformado).replace(",", ".")) || 0;
+                const tr = p.tara === "" ? 0 : parseFloat(p.tara);
+                return acc + (pInf > 0 ? Math.max(0, pInf - tr) : 0);
+            }, 0);
+            document.getElementById("preview-peso-liquido").innerText = `${total.toFixed(1)} kg`;
+        }
+
+        function alternarNovoPalletSalvo(id) {
+            if (novosPalletsSalvosIds.has(id)) {
+                novosPalletsSalvosIds.delete(id);
+            } else {
+                novosPalletsSalvosIds.add(id);
+                transferenciasAbertasIds.delete(id);
+                barrowsAbertosIds.add(id);
+            }
+            renderizarBlocosPorVoo();
+        }
+
+        function confirmarNovoPalletNoRegistro(regId) {
+            const reg = registrosEmbarque.find(r => r.id === regId);
+            if (!reg) return;
+
+            const painel = document.getElementById(`novo-pallet-box-${regId}`);
+            if (!painel) return;
+
+            const pesoInf = parseFloat(String(painel.querySelector(".novo-pallet-peso").value).replace(",", ".")) || 0;
+            const tara = painel.querySelector(".novo-pallet-tara").value;
+
+            if (pesoInf <= 0) {
+                alert("⚠️ Informe o peso do novo pallet (maior que 0 kg).");
+                return;
+            }
+
+            sincronizarTotaisRegistro(reg);
+            reg.pallets.push(criarPalletObj(pesoInf, tara, ""));
+            sincronizarTotaisRegistro(reg);
+
+            novosPalletsSalvosIds.delete(regId);
+            barrowsAbertosIds.add(regId);
+            salvarStorage();
+            feedbackSucesso();
+            mostrarToast(`✅ Novo pallet adicionado ao ${reg.barrow}!`, "#d4edda", "#155724");
+        }
+
+        function alternarTransferencia(id) {
+            if (transferenciasAbertasIds.has(id)) {
+                transferenciasAbertasIds.delete(id);
+            } else {
+                transferenciasAbertasIds.add(id);
+                novosPalletsSalvosIds.delete(id);
+                barrowsAbertosIds.add(id);
+            }
+            renderizarBlocosPorVoo();
+        }
+
+        function aoMudarDestinoTransferencia(selectEl, regId) {
+            const painel = document.getElementById(`transf-box-${regId}`);
+            if (!painel) return;
+            const inputNovoBarrow = painel.querySelector(".transf-novo-barrow");
+            if (inputNovoBarrow) {
+                inputNovoBarrow.style.display = selectEl.value === "NOVO_BARROW" ? "block" : "none";
+            }
+        }
+
+        function executarTransferenciaPeso(origemRegId) {
+            const origem = registrosEmbarque.find(r => r.id === origemRegId);
+            if (!origem) return;
+
+            sincronizarTotaisRegistro(origem);
+            const painel = document.getElementById(`transf-box-${origemRegId}`);
+            if (!painel) return;
+
+            const guiaSelecionada = painel.querySelector(".transf-guia")?.value || "";
+            const moverGuiaJunto = Boolean(painel.querySelector(".transf-mover-guia")?.checked);
+            const pesoRetirar = parseFloat(String(painel.querySelector(".transf-peso-retirar").value).replace(",", ".")) || 0;
+            const destinoValor = painel.querySelector(".transf-destino").value;
+
+            if (pesoRetirar <= 0) {
+                alert("⚠️ Informe o peso da guia que está tirando (maior que 0 kg).");
+                return;
+            }
+
+            if (!descontarPesoDosPallets(origem, pesoRetirar)) {
+                alert(`⚠️ O ${origem.barrow} tem ${Number(origem.pesoFinal || 0).toFixed(1)} kg disponíveis. Não é possível tirar ${pesoRetirar.toFixed(1)} kg.`);
+                return;
+            }
+
+            let guiaMovidaObj = null;
+            if (moverGuiaJunto && guiaSelecionada && Array.isArray(origem.guias)) {
+                const idxGuia = origem.guias.findIndex(g => normalizarGuiaItem(g).awb === guiaSelecionada);
+                if (idxGuia !== -1) {
+                    guiaMovidaObj = normalizarGuiaItem(origem.guias[idxGuia]);
+                    origem.guias.splice(idxGuia, 1);
+                }
+            }
+
+            if (destinoValor.startsWith("REGISTRO:")) {
+                const destRegId = Number(destinoValor.split(":")[1]);
+                const destReg = registrosEmbarque.find(r => r.id === destRegId);
+                if (!destReg) return;
+                adicionarPesoAoRegistro(destReg, pesoRetirar);
+                if (guiaMovidaObj) {
+                    destReg.guias = destReg.guias || [];
+                    destReg.guias.push(guiaMovidaObj);
+                }
+            } else if (destinoValor === "NOVO_BARROW") {
+                const novoBarrowSel = painel.querySelector(".transf-novo-barrow").value;
+                const novoRegistro = {
+                    id: Date.now() + Math.floor(Math.random() * 1000),
+                    voo: origem.voo,
+                    data: origem.data,
+                    carretas: [...(origem.carretas || [])],
+                    verificadoPor: origem.verificadoPor || "N/I",
+                    mercadoria: "",
+                    guias: guiaMovidaObj ? [guiaMovidaObj] : [],
+                    barrow: novoBarrowSel,
+                    pallets: [criarPalletObj(pesoRetirar, "", "")],
+                    pesoInformado: pesoRetirar,
+                    tara: "",
+                    pesoFinal: pesoRetirar
+                };
+                sincronizarTotaisRegistro(novoRegistro);
+                registrosEmbarque.unshift(novoRegistro);
+            }
+
+            transferenciasAbertasIds.delete(origemRegId);
+            salvarStorage();
+            feedbackSucesso();
+            const msgGuia = guiaMovidaObj ? ` (guia ${guiaMovidaObj.awb} movida)` : "";
+            mostrarToast(`✅ ${pesoRetirar.toFixed(1)} kg transferidos${msgGuia}!`, "#d4edda", "#155724");
+        }
 
         async function enviarTudoParaPlanilha() {
             const statusEl = document.getElementById("status-envio-planilha");
@@ -757,11 +1146,11 @@
 
                 const horaEnvio = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
                 feedbackSucesso();
-                statusEl.style.color = "#155724";
+                statusEl.style.color = "#166534";
                 statusEl.innerText = `✅ ${registrosEmbarque.length} lançamento(s) enviados com sucesso às ${horaEnvio}!`;
             } catch (erro) {
                 feedbackErro();
-                statusEl.style.color = "#842029";
+                statusEl.style.color = "#991b1b";
                 statusEl.innerText = "❌ Erro de conexão ao enviar para a planilha. Tente novamente.";
                 console.error(erro);
             } finally {
@@ -818,6 +1207,7 @@
 
             const gruposVoo = {};
             filtrados.forEach(r => {
+                sincronizarTotaisRegistro(r);
                 const peso = Number(r.pesoFinal) || 0;
                 const guiasNorm = (r.guias || []).map(normalizarGuiaItem);
                 pesoTotalDia += peso;
@@ -890,6 +1280,7 @@
                 const qtdGuias = guiasNorm.length;
                 const qtdConf = guiasNorm.filter(g => g.conferida).length;
                 const confTexto = `${qtdConf}/${qtdGuias} ${qtdGuias > 0 && qtdConf === qtdGuias ? "CONFERIDO" : "PENDENTE"}`;
+                const tarasTexto = (r.pallets || []).map(p => p.tara ? `${p.tara}kg` : "--").join(", ") || "--";
 
                 return [
                     r.voo,
@@ -899,7 +1290,7 @@
                     awbs,
                     confTexto,
                     `${(Number(r.pesoInformado) || 0).toFixed(1)} kg`,
-                    r.tara ? `${Number(r.tara).toFixed(1)} kg` : "--",
+                    tarasTexto,
                     `${(Number(r.pesoFinal) || 0).toFixed(1)} kg`
                 ];
             });
@@ -940,9 +1331,10 @@
 
         document.addEventListener("DOMContentLoaded", () => {
             document.getElementById("campo-data-seguinte").value = obterDataDiaSeguinte();
+            palletsFormulario = [criarPalletObj("", "", "")];
             carregarStorage();
             carregarHistoricos();
-            atualizarOpcoesBarrowTopo();
+            renderizarPalletsFormulario();
             atualizarPreviewLiquido();
             sincronizarDataRelatorioPadrao();
 
@@ -1003,7 +1395,6 @@
             const inputCustom = document.getElementById("campo-voo-custom");
             inputCustom.style.display = select.value === "CUSTOM" ? "block" : "none";
             if (select.value === "CUSTOM") inputCustom.focus();
-            atualizarOpcoesBarrowTopo();
         }
 
         function obterVooSelecionado() {
@@ -1012,35 +1403,6 @@
                 return document.getElementById("campo-voo-custom").value.trim().toUpperCase();
             }
             return sel;
-        }
-
-        function obterBarrowsUsados(voo, data, ignorarId = null) {
-            return registrosEmbarque
-                .filter(r => r.voo === voo && r.data === data && r.id !== ignorarId)
-                .map(r => r.barrow);
-        }
-
-        function montarOptionsBarrow(voo, data, ignorarId = null, valorPreferido = null) {
-            const usados = obterBarrowsUsados(voo, data, ignorarId);
-            return LISTA_BARROWS.map(b => {
-                const bloqueado = usados.includes(b);
-                const selecionado = valorPreferido === b ? "selected" : "";
-                return `<option value="${b}" ${bloqueado ? "disabled" : ""} ${selecionado}>${b}${bloqueado ? " (Já lançado)" : ""}</option>`;
-            }).join("");
-        }
-
-        function atualizarOpcoesBarrowTopo(valorPreferido = null) {
-            const selectBarrow = document.getElementById("campo-barrow");
-            const voo = obterVooSelecionado();
-            const data = document.getElementById("campo-data-seguinte").value;
-            const atual = valorPreferido || selectBarrow.value;
-
-            selectBarrow.innerHTML = montarOptionsBarrow(voo, data, idEmEdicao, atual);
-
-            if (selectBarrow.selectedOptions[0]?.disabled) {
-                const primeiraLivre = Array.from(selectBarrow.options).find(opt => !opt.disabled);
-                if (primeiraLivre) selectBarrow.value = primeiraLivre.value;
-            }
         }
 
         function carregarHistoricos() {
@@ -1195,20 +1557,6 @@
             ).join("");
         }
 
-        function calcularPesoFinal(pesoRaw = null, taraRaw = null) {
-            const pesoVal = pesoRaw !== null ? pesoRaw : document.getElementById("campo-peso-pallet").value;
-            const taraVal = taraRaw !== null ? taraRaw : document.getElementById("campo-tara").value;
-            const pesoPallet = parseFloat(String(pesoVal).replace(",", ".")) || 0;
-            const tara = taraVal === "" ? 0 : parseFloat(taraVal);
-            const final = pesoPallet - tara;
-            return final > 0 ? final : 0;
-        }
-
-        function atualizarPreviewLiquido() {
-            const final = calcularPesoFinal();
-            document.getElementById("preview-peso-liquido").innerText = `${final.toFixed(1)} kg`;
-        }
-
         function alternarCheckGuia(registroId, awb) {
             const reg = registrosEmbarque.find(r => r.id === registroId);
             if (!reg || !Array.isArray(reg.guias)) return;
@@ -1234,6 +1582,7 @@
             try {
                 const salvo = localStorage.getItem(CHAVE_STORAGE_EMBARQUE);
                 registrosEmbarque = salvo ? JSON.parse(salvo) : [];
+                registrosEmbarque = registrosEmbarque.map(sincronizarTotaisRegistro);
             } catch (e) {
                 registrosEmbarque = [];
             }
@@ -1241,8 +1590,8 @@
         }
 
         function salvarStorage() {
+            registrosEmbarque = registrosEmbarque.map(sincronizarTotaisRegistro);
             localStorage.setItem(CHAVE_STORAGE_EMBARQUE, JSON.stringify(registrosEmbarque));
-            atualizarOpcoesBarrowTopo();
             renderizarBlocosPorVoo();
             sincronizarDataRelatorioPadrao();
         }
@@ -1255,13 +1604,9 @@
             }
 
             const dataSeguinte = document.getElementById("campo-data-seguinte").value;
-            const selectBarrow = document.getElementById("campo-barrow");
-            const barrow = selectBarrow.value;
-
-            if (!barrow || selectBarrow.selectedOptions[0]?.disabled) {
-                alert("⚠️ Este Barrow já foi lançado neste voo! Use o botão Editar no card abaixo se quiser alterar.");
-                return;
-            }
+            const barrow = document.getElementById("campo-barrow").value;
+            const mercadoriaEl = document.getElementById("campo-mercadoria");
+            const mercadoria = mercadoriaEl ? mercadoriaEl.value.trim().toUpperCase() : "";
 
             const carretaDigitada = document.getElementById("campo-carreta").value.trim().toUpperCase();
             if (carretaDigitada && !carretasAtuais.includes(carretaDigitada)) {
@@ -1275,9 +1620,17 @@
                 salvarNoHistorico(CHAVE_HIST_CONFERENTES, verificadoPor);
             }
 
-            const pesoInformado = parseFloat(String(document.getElementById("campo-peso-pallet").value).replace(",", ".")) || 0;
-            const taraSelecionada = document.getElementById("campo-tara").value;
-            const pesoFinal = calcularPesoFinal(pesoInformado, taraSelecionada);
+            const palletsNormalizados = palletsFormulario
+                .map(recalcularPalletObj)
+                .filter(p => (Number(p.pesoInformado) || 0) > 0 || (p.descricao && p.descricao.trim() !== ""));
+
+            if (palletsNormalizados.length === 0) {
+                palletsNormalizados.push(criarPalletObj(0, "", mercadoria));
+            }
+
+            const pesoInformado = palletsNormalizados.reduce((acc, p) => acc + (Number(p.pesoInformado) || 0), 0);
+            const pesoFinal = palletsNormalizados.reduce((acc, p) => acc + (Number(p.pesoFinal) || 0), 0);
+            const taraSelecionada = palletsNormalizados.length === 1 ? palletsNormalizados[0].tara : "";
 
             if (guiasPendentes.length === 0 && pesoInformado <= 0) {
                 alert("⚠️ Bipe ao menos uma guia ou informe o peso do pallet!");
@@ -1290,8 +1643,10 @@
                 data: dataSeguinte,
                 carretas: [...carretasAtuais],
                 verificadoPor: verificadoPor || "N/I",
+                mercadoria,
                 guias: guiasPendentes.map(normalizarGuiaItem),
                 barrow,
+                pallets: palletsNormalizados,
                 pesoInformado,
                 tara: taraSelecionada,
                 pesoFinal
@@ -1309,17 +1664,20 @@
             salvarStorage();
 
             guiasPendentes = [];
-            document.getElementById("campo-peso-pallet").value = "";
-            document.getElementById("campo-tara").value = "";
+            if (mercadoriaEl) mercadoriaEl.value = "";
+            palletsFormulario = [criarPalletObj("", "", "")];
             renderizarCarretasAtuais();
             renderizarGuiasPendentes();
+            renderizarPalletsFormulario();
             atualizarPreviewLiquido();
+            feedbackSucesso();
         }
 
         function editarLancamento(id) {
             const reg = registrosEmbarque.find(r => r.id === id);
             if (!reg) return;
 
+            sincronizarTotaisRegistro(reg);
             pararCamera1D();
             idEmEdicao = reg.id;
 
@@ -1339,9 +1697,13 @@
             renderizarCarretasAtuais();
 
             document.getElementById("campo-verificado-por").value = reg.verificadoPor === "N/I" ? "" : reg.verificadoPor;
-            atualizarOpcoesBarrowTopo(reg.barrow);
-            document.getElementById("campo-peso-pallet").value = reg.pesoInformado || "";
-            document.getElementById("campo-tara").value = reg.tara || "";
+            document.getElementById("campo-barrow").value = reg.barrow;
+
+            const mercadoriaEl = document.getElementById("campo-mercadoria");
+            if (mercadoriaEl) mercadoriaEl.value = reg.mercadoria || "";
+
+            palletsFormulario = reg.pallets.map(p => criarPalletObj(p.pesoInformado, p.tara, p.descricao));
+            renderizarPalletsFormulario();
 
             guiasPendentes = (reg.guias || []).map(normalizarGuiaItem);
             renderizarGuiasPendentes();
@@ -1359,18 +1721,21 @@
             if (limparCampos) {
                 guiasPendentes = [];
                 carretasAtuais = [];
-                document.getElementById("campo-peso-pallet").value = "";
-                document.getElementById("campo-tara").value = "";
+                const mercadoriaEl = document.getElementById("campo-mercadoria");
+                if (mercadoriaEl) mercadoriaEl.value = "";
+                palletsFormulario = [criarPalletObj("", "", "")];
                 renderizarCarretasAtuais();
                 renderizarGuiasPendentes();
+                renderizarPalletsFormulario();
                 atualizarPreviewLiquido();
             }
-            atualizarOpcoesBarrowTopo();
         }
 
         function excluirLancamento(id) {
             if (confirm("Deseja excluir este lançamento?")) {
                 registrosEmbarque = registrosEmbarque.filter(r => r.id !== id);
+                transferenciasAbertasIds.delete(id);
+                novosPalletsSalvosIds.delete(id);
                 if (idEmEdicao === id) cancelarEdicao();
                 salvarStorage();
             }
@@ -1392,6 +1757,7 @@
 
             const grupos = {};
             registrosEmbarque.forEach(reg => {
+                sincronizarTotaisRegistro(reg);
                 const chave = `${reg.voo}__${reg.data}`;
                 if (!grupos[chave]) {
                     grupos[chave] = { voo: reg.voo, data: reg.data, itens: [] };
@@ -1424,22 +1790,20 @@
                 const conferenteBase = refBase.verificadoPor && refBase.verificadoPor !== "N/I" ? refBase.verificadoPor : "";
                 const formId = `form-inline-${btoa(unescape(encodeURIComponent(grupo.voo + "_" + grupo.data))).replace(/[^a-zA-Z0-9]/g, "")}`;
                 const camId = `cam-${formId}`;
-                const optionsBarrowInline = montarOptionsBarrow(grupo.voo, grupo.data);
-                const todosBarrowsCheios = obterBarrowsUsados(grupo.voo, grupo.data).length >= LISTA_BARROWS.length;
 
                 return `
                     <div class="card-voo-bloco">
                         <div class="card-voo-header">
                             <div class="card-voo-titulo">✈️ ${grupo.voo} • 📅 ${grupo.data} (${totalGuiasVoo} guias)</div>
                             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                                ${!todosBarrowsCheios ? `<button type="button" class="btn-add-barrow-voo" onclick="alternarPainelInline('${formId}')">➕ Add Barrow</button>` : ""}
+                                <button type="button" class="btn-add-barrow-voo" onclick="alternarPainelInline('${formId}')">➕ Add Barrow / Pallet</button>
                                 <button type="button" class="btn-excluir" onclick="limparVooInteiro('${grupo.voo}', '${grupo.data}')">🗑️ Limpar Voo</button>
                             </div>
                         </div>
 
                         <div id="${formId}" class="painel-add-barrow-inline" data-voo="${grupo.voo}" data-data="${grupo.data}">
-                            <div style="font-weight:bold; color:#1a73e8; font-size:14px; margin-bottom:10px;">
-                                Novo Barrow no voo ${grupo.voo}
+                            <div style="font-weight:bold; color:#334155; font-size:14px; margin-bottom:10px;">
+                                Novo Barrow / Pallet no voo ${grupo.voo}
                             </div>
                             <div class="grid-2" style="margin-bottom:8px;">
                                 <div>
@@ -1461,7 +1825,9 @@
                                 <button type="button" class="btn btn-parar-camera btn-fechar-cam-inline" onclick="pararCamera1D()">⏹️ Fechar Câmera</button>
 
                                 <div id="${camId}" class="camera-box">
+                                    <div class="faixa-foco-camera"></div>
                                     <div class="linha-laser"></div>
+                                    <div class="status-camera-leitura">Aponte o código de barras dentro do quadro</div>
                                 </div>
 
                                 <div class="inline-tags-guias" data-guias="[]" style="margin-top:6px;">
@@ -1471,8 +1837,10 @@
 
                             <div class="grid-3" style="margin-bottom:10px;">
                                 <div>
-                                    <label>Barrow (Disponíveis):</label>
-                                    <select class="inline-barrow">${optionsBarrowInline}</select>
+                                    <label>Barrow:</label>
+                                    <select class="inline-barrow">
+                                        ${LISTA_BARROWS.map(b => `<option value="${b}">${b}</option>`).join("")}
+                                    </select>
                                 </div>
                                 <div>
                                     <label>Peso do Pallet (Kg):</label>
@@ -1491,7 +1859,7 @@
 
                             <div style="display:flex; gap:8px;">
                                 <button type="button" class="btn btn-add-pallet" style="margin-top:0; flex:2;" onclick="salvarBarrowInline('${formId}')">✅ Salvar Novo Barrow</button>
-                                <button type="button" class="btn btn-excluir" style="margin-top:0; flex:1;" onclick="alternarPainelInline('${formId}')">Fechar</button>
+                                <button type="button" class="btn-acao-limpa" style="flex:1;" onclick="alternarPainelInline('${formId}')">Fechar</button>
                             </div>
                         </div>
 
@@ -1508,18 +1876,26 @@
                             </div>
                         </div>
 
-                        ${grupo.itens.map(item => renderizarItemBarrow(item)).join("")}
+                        ${grupo.itens.map(item => renderizarItemBarrow(item, grupo.itens)).join("")}
                     </div>
                 `;
             }).join("");
         }
 
-        function renderizarItemBarrow(item) {
+        function renderizarItemBarrow(item, itensMesmoVoo = []) {
             const guiasNorm = (item.guias || []).map(normalizarGuiaItem);
             const totalGuias = guiasNorm.length;
             const totalConferidas = guiasNorm.filter(g => g.conferida).length;
             const estaAberto = barrowsAbertosIds.has(item.id);
+            const transfAberta = transferenciasAbertasIds.has(item.id);
+            const novoPalletAberto = novosPalletsSalvosIds.has(item.id);
             const tudoConferido = totalGuias > 0 && totalConferidas === totalGuias;
+            const pallets = obterPalletsDoRegistro(item);
+
+            const detalhesPalletsHtml = pallets.map((p, i) => {
+                const taraTxt = p.tara ? ` • Tara ${p.tara} kg` : "";
+                return `<div>• Pallet ${i + 1}: <strong>${Number(p.pesoFinal || 0).toFixed(1)} kg</strong>${taraTxt}</div>`;
+            }).join("");
 
             const checklistHtml = totalGuias === 0
                 ? `<small style="color:#888; font-style:italic;">Nenhuma guia vinculada a este barrow.</small>`
@@ -1535,33 +1911,118 @@
                     </div>
                 `;
 
+            const opcoesGuiasTransferencia = guiasNorm.length > 0
+                ? guiasNorm.map(g => `<option value="${g.awb}">${g.awb}</option>`).join("")
+                : `<option value="">Sem guia cadastrada</option>`;
+
+            const opcoesDestino = [
+                ...itensMesmoVoo
+                    .filter(outro => outro.id !== item.id)
+                    .map(outro => `<option value="REGISTRO:${outro.id}">${outro.barrow} (${Number(outro.pesoFinal || 0).toFixed(1)} kg)</option>`),
+                `<option value="NOVO_BARROW">Novo Barrow...</option>`
+            ].join("");
+
+            const opcoesNovoBarrow = LISTA_BARROWS.map(b => `<option value="${b}">${b}</option>`).join("");
+
             return `
                 <div class="item-lancamento-voo">
                     <div class="cabecalho-barrow-sanfona" onclick="alternarSanfonaBarrow(${item.id})">
                         <div class="item-lancamento-info">
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                <strong>${item.barrow} • Peso Final: ${item.pesoFinal.toFixed(1)} kg</strong>
+                                <strong>${item.barrow} • Peso Final: ${Number(item.pesoFinal || 0).toFixed(1)} kg (${pallets.length} pallet${pallets.length > 1 ? "s" : ""})</strong>
                                 <span class="badge-conferencia ${tudoConferido ? "completo" : ""}">
                                     ${tudoConferido ? "✅" : "☑️"} ${totalConferidas}/${totalGuias} guias
                                 </span>
                             </div>
                             <small>
-                                Tara: ${item.tara ? item.tara + " kg" : "Sem tara (--)"} |
                                 Carreta(s): ${(item.carretas && item.carretas.length) ? item.carretas.join(", ") : "N/I"} |
                                 Verificado por: ${item.verificadoPor}
                             </small>
                         </div>
 
                         <div class="acoes-lancamento" onclick="event.stopPropagation()">
-                            <button type="button" class="btn-toggle-barrow" onclick="alternarSanfonaBarrow(${item.id})">
+                            <button type="button" class="btn-acao-limpa" onclick="alternarSanfonaBarrow(${item.id})">
                                 ${estaAberto ? "🔼 Esconder" : "🔽 Abrir"}
                             </button>
-                            <button type="button" class="btn-editar" onclick="editarLancamento(${item.id})">✏️ Editar / Subir</button>
+                            <button type="button" class="btn-acao-limpa" onclick="alternarNovoPalletSalvo(${item.id})">➕ Add Pallet</button>
+                            <button type="button" class="btn-acao-limpa" onclick="alternarTransferencia(${item.id})">⚖️ Transferir Guia</button>
+                            <button type="button" class="btn-acao-limpa" onclick="editarLancamento(${item.id})">✏️ Editar</button>
                             <button type="button" class="btn-excluir" onclick="excluirLancamento(${item.id})">❌</button>
                         </div>
                     </div>
 
+                    <div id="novo-pallet-box-${item.id}" class="painel-subacao ${novoPalletAberto ? "aberto" : ""}">
+                        <div style="font-weight:bold; color:#334155; font-size:13px; margin-bottom:8px;">
+                            Adicionar pallet neste ${item.barrow} (Pallet ${pallets.length + 1})
+                        </div>
+                        <div class="grid-2" style="margin-bottom:8px;">
+                            <div>
+                                <label>Peso Total do Pallet (Kg):</label>
+                                <input type="number" class="novo-pallet-peso" step="0.1" min="0.1" inputmode="decimal" placeholder="Ex: 120.5">
+                            </div>
+                            <div>
+                                <label>Tara do Pallet (Opcional):</label>
+                                <select class="novo-pallet-tara">
+                                    <option value="">--</option>
+                                    <option value="8.6">8,6 kg</option>
+                                    <option value="6.6">6,6 kg</option>
+                                    <option value="5.5">5,5 kg</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" class="btn btn-add-pallet" style="margin-top:0; padding:9px; min-height:38px; font-size:13px;"
+                                onclick="confirmarNovoPalletNoRegistro(${item.id})">
+                                ✅ Salvar Pallet
+                            </button>
+                            <button type="button" class="btn-acao-limpa" onclick="alternarNovoPalletSalvo(${item.id})">
+                                Cancelar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="transf-box-${item.id}" class="painel-subacao ${transfAberta ? "aberto" : ""}">
+                        <div style="font-weight:bold; color:#334155; font-size:13px; margin-bottom:8px;">
+                            Transferir peso de guia de ${item.barrow} para outro barrow
+                        </div>
+                        <div class="grid-3" style="margin-bottom:4px;">
+                            <div>
+                                <label>Guia (AWB):</label>
+                                <select class="transf-guia">${opcoesGuiasTransferencia}</select>
+                            </div>
+                            <div>
+                                <label>Peso da Guia (Kg):</label>
+                                <input type="number" class="transf-peso-retirar" step="0.1" min="0.1" inputmode="decimal" placeholder="Ex: 25.0">
+                            </div>
+                            <div>
+                                <label>Barrow de Destino:</label>
+                                <select class="transf-destino" onchange="aoMudarDestinoTransferencia(this, ${item.id})">
+                                    ${opcoesDestino}
+                                </select>
+                                <select class="transf-novo-barrow" style="display:none; margin-top:6px;">
+                                    ${opcoesNovoBarrow}
+                                </select>
+                            </div>
+                        </div>
+                        <label class="check-inline-label">
+                            <input type="checkbox" class="transf-mover-guia" checked>
+                            <span>Mover esta guia junto para o barrow de destino</span>
+                        </label>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" class="btn btn-add-pallet" style="margin-top:0; padding:9px; min-height:38px; font-size:13px;"
+                                onclick="executarTransferenciaPeso(${item.id})">
+                                ✅ Confirmar Transferência
+                            </button>
+                            <button type="button" class="btn-acao-limpa" onclick="alternarTransferencia(${item.id})">
+                                Cancelar
+                            </button>
+                        </div>
+                    </div>
+
                     <div class="conteudo-barrow-sanfona ${estaAberto ? "aberto" : ""}">
+                        <div style="font-size:12px; color:#334155; margin-bottom:8px; line-height:1.5;">
+                            ${detalhesPalletsHtml}
+                        </div>
                         ${checklistHtml}
                     </div>
                 </div>
@@ -1574,11 +2035,6 @@
             pararCamera1D();
             const vaiAbrir = painel.style.display !== "block";
             painel.style.display = vaiAbrir ? "block" : "none";
-            if (vaiAbrir) {
-                const selectBarrow = painel.querySelector(".inline-barrow");
-                const primeiraLivre = Array.from(selectBarrow.options).find(opt => !opt.disabled);
-                if (primeiraLivre) selectBarrow.value = primeiraLivre.value;
-            }
         }
 
         function handleInputInlineGuia(inputEl) {
@@ -1655,13 +2111,7 @@
 
             const voo = painel.dataset.voo;
             const data = painel.dataset.data;
-            const selectBarrow = painel.querySelector(".inline-barrow");
-            const barrow = selectBarrow.value;
-
-            if (!barrow || selectBarrow.selectedOptions[0]?.disabled) {
-                alert("⚠️ Este Barrow já foi lançado neste voo!");
-                return;
-            }
+            const barrow = painel.querySelector(".inline-barrow").value;
 
             const carretasStr = painel.querySelector(".inline-carretas").value.trim().toUpperCase();
             const carretas = carretasStr ? carretasStr.split(",").map(c => c.trim()).filter(Boolean) : [];
@@ -1673,7 +2123,7 @@
             const guias = JSON.parse(painel.querySelector(".inline-tags-guias").dataset.guias || "[]").map(normalizarGuiaItem);
             const pesoInformado = parseFloat(String(painel.querySelector(".inline-peso").value).replace(",", ".")) || 0;
             const tara = painel.querySelector(".inline-tara").value;
-            const pesoFinal = calcularPesoFinal(pesoInformado, tara);
+            const palletItem = criarPalletObj(pesoInformado, tara, "");
 
             if (guias.length === 0 && pesoInformado <= 0) {
                 alert("⚠️ Bipe ao menos uma guia ou informe o peso do pallet!");
@@ -1682,19 +2132,22 @@
 
             pararCamera1D();
 
-            registrosEmbarque.unshift({
+            const novoReg = {
                 id: Date.now(),
                 voo,
                 data,
                 carretas,
                 verificadoPor: conferente || "N/I",
+                mercadoria: "",
                 guias,
                 barrow,
-                pesoInformado,
-                tara,
-                pesoFinal
-            });
+                pallets: [palletItem],
+                pesoInformado: palletItem.pesoInformado,
+                tara: palletItem.tara,
+                pesoFinal: palletItem.pesoFinal
+            };
 
+            registrosEmbarque.unshift(novoReg);
             salvarStorage();
         }
 
@@ -1708,7 +2161,31 @@
             }, 350);
         }
 
-        function iniciarCamera1D(containerId, contexto) {
+        function processarLeituraDetectada(rawCode, camContainer) {
+            if (!cameraAtiva || leituraProcessadaNestaSessao || !rawCode) return;
+            const limpo = String(rawCode).trim().toUpperCase();
+            if (!limpo) return;
+
+            const statusEl = camContainer?.querySelector(".status-camera-leitura");
+            if (statusEl) {
+                statusEl.innerText = `Lido: ${limpo}`;
+            }
+
+            let encerrouLeitura = false;
+            if (contextoCameraAtual === "topo") {
+                encerrouLeitura = adicionarGuiaPendente(limpo, true, true);
+            } else if (contextoCameraAtual) {
+                const painel = document.getElementById(contextoCameraAtual);
+                if (painel) encerrouLeitura = adicionarGuiaNoPainelInline(painel, limpo, true, true);
+            }
+
+            if (encerrouLeitura) {
+                leituraProcessadaNestaSessao = true;
+                pararCamera1D();
+            }
+        }
+
+        async function iniciarCamera1D(containerId, contexto) {
             pararCamera1D();
 
             const camContainer = document.getElementById(containerId);
@@ -1717,8 +2194,9 @@
             camContainer.style.display = "block";
             contextoCameraAtual = contexto;
             leituraProcessadaNestaSessao = false;
-            ultimoCandidatoCam = "";
-            contagemCandidatoCam = 0;
+
+            const statusEl = camContainer.querySelector(".status-camera-leitura");
+            if (statusEl) statusEl.innerText = "Abrindo câmera...";
 
             if (contexto === "topo") {
                 document.getElementById("btn-abrir-cam-topo").style.display = "none";
@@ -1733,6 +2211,61 @@
 
             centralizarCameraNaTela(camContainer);
 
+            // 1) Tenta primeiro a API nativa BarcodeDetector (Chrome/Edge Android)
+            if ("BarcodeDetector" in window) {
+                try {
+                    const formatosSuportados = await window.BarcodeDetector.getSupportedFormats();
+                    if (formatosSuportados.includes("code_128")) {
+                        const stream = await navigator.mediaDevices.getUserMedia({
+                            audio: false,
+                            video: {
+                                facingMode: { ideal: "environment" },
+                                width: { ideal: 1920 },
+                                height: { ideal: 1080 }
+                            }
+                        });
+
+                        const video = document.createElement("video");
+                        video.setAttribute("playsinline", "true");
+                        video.muted = true;
+                        video.srcObject = stream;
+                        camContainer.insertBefore(video, camContainer.firstChild);
+                        await video.play();
+
+                        streamNativoAtual = stream;
+                        cameraAtiva = true;
+                        modoCameraAtual = "NATIVO";
+                        if (statusEl) statusEl.innerText = "Alinhe a linha vermelha sobre o código de barras";
+                        centralizarCameraNaTela(camContainer);
+
+                        const detector = new window.BarcodeDetector({
+                            formats: ["code_128", "code_39", "ean_13", "itf"]
+                        });
+
+                        timerDetectorNativo = setInterval(async () => {
+                            if (!cameraAtiva || leituraProcessadaNestaSessao) return;
+                            if (video.readyState < 2) return;
+                            try {
+                                const barcodes = await detector.detect(video);
+                                if (barcodes && barcodes.length > 0) {
+                                    for (const item of barcodes) {
+                                        if (item.rawValue) {
+                                            processarLeituraDetectada(item.rawValue, camContainer);
+                                            if (leituraProcessadaNestaSessao) break;
+                                        }
+                                    }
+                                }
+                            } catch (e) { }
+                        }, 130);
+                        return;
+                    }
+                } catch (e) {
+                    console.warn("Fallback para Quagga2:", e);
+                }
+            }
+
+            // 2) Fallback Quagga2 calibrado para etiquetas densas Code 128
+            modoCameraAtual = "QUAGGA";
             Quagga.init({
                 inputStream: {
                     name: "Live",
@@ -1740,15 +2273,22 @@
                     target: camContainer,
                     constraints: {
                         facingMode: "environment",
-                        width: { ideal: 1280 },
-                        height: { ideal: 720 }
+                        width: { min: 1280, ideal: 1920 },
+                        height: { min: 720, ideal: 1080 }
+                    },
+                    area: {
+                        top: "25%",
+                        right: "5%",
+                        left: "5%",
+                        bottom: "25%"
                     }
                 },
                 locator: {
-                    patchSize: "medium",
-                    halfSample: true
+                    patchSize: "large",
+                    halfSample: false
                 },
                 numOfWorkers: navigator.hardwareConcurrency ? Math.min(navigator.hardwareConcurrency, 4) : 2,
+                frequency: 15,
                 decoder: {
                     readers: ["code_128_reader"]
                 },
@@ -1761,52 +2301,37 @@
                 }
                 Quagga.start();
                 cameraAtiva = true;
+                if (statusEl) statusEl.innerText = "Alinhe a linha vermelha sobre o código de barras";
                 centralizarCameraNaTela(camContainer);
             });
 
             Quagga.onDetected(function (result) {
-                if (!cameraAtiva || leituraProcessadaNestaSessao) return;
                 const code = result?.codeResult?.code;
-                if (!code) return;
-
-                const limpo = String(code).trim().toUpperCase();
-                if (limpo === ultimoCandidatoCam) {
-                    contagemCandidatoCam += 1;
-                } else {
-                    ultimoCandidatoCam = limpo;
-                    contagemCandidatoCam = 1;
-                }
-
-                if (contagemCandidatoCam < 2) return;
-
-                let encerrouLeitura = false;
-                if (contextoCameraAtual === "topo") {
-                    encerrouLeitura = adicionarGuiaPendente(limpo, true, true);
-                } else if (contextoCameraAtual) {
-                    const painel = document.getElementById(contextoCameraAtual);
-                    if (painel) encerrouLeitura = adicionarGuiaNoPainelInline(painel, limpo, true, true);
-                }
-
-                if (encerrouLeitura) {
-                    leituraProcessadaNestaSessao = true;
-                    pararCamera1D();
-                } else {
-                    contagemCandidatoCam = 0;
-                }
+                if (code) processarLeituraDetectada(code, camContainer);
             });
         }
 
         function pararCamera1D() {
-            if (cameraAtiva) {
+            if (timerDetectorNativo) {
+                clearInterval(timerDetectorNativo);
+                timerDetectorNativo = null;
+            }
+            if (streamNativoAtual) {
+                try {
+                    streamNativoAtual.getTracks().forEach(t => t.stop());
+                } catch (e) { }
+                streamNativoAtual = null;
+            }
+            if (cameraAtiva && modoCameraAtual === "QUAGGA") {
                 try {
                     Quagga.offDetected();
                     Quagga.stop();
                 } catch (e) { }
-                cameraAtiva = false;
             }
+            cameraAtiva = false;
+            modoCameraAtual = null;
             leituraProcessadaNestaSessao = false;
-            ultimoCandidatoCam = "";
-            contagemCandidatoCam = 0;
+
             document.querySelectorAll(".camera-box").forEach(el => {
                 el.style.display = "none";
                 el.querySelectorAll("video, canvas").forEach(node => node.remove());
