@@ -1088,26 +1088,36 @@
         }
 
         function formatarGuiaComSufixo(raw, permitirSufixo = false) {
-            const texto = String(raw).trim().toUpperCase();
-            const matchHifen = texto.match(/957[-\s]?(\d{8})(?:[-\s]?(\d{1,6}))?/);
-            if (matchHifen) {
-                const raiz = `957-${matchHifen[1]}`;
-                const sufixo = matchHifen[2] ? `-${matchHifen[2]}` : "";
+            const texto = String(raw || "").trim().toUpperCase();
+
+            const matchCom957 = texto.match(/957[-\s]?(\d{8})(?:[-\s]?(\d{1,6}))?/);
+            if (matchCom957) {
+                const raiz = `957-${matchCom957[1]}`;
+                const sufixo = matchCom957[2] ? `-${matchCom957[2]}` : "";
                 return {
                     raiz,
                     exibicao: permitirSufixo ? `${raiz}${sufixo}` : raiz
                 };
             }
+
             const apenasNumeros = texto.replace(/\D/g, "");
-            if (apenasNumeros.length >= 11 && apenasNumeros.startsWith("957")) {
-                const raiz = `${apenasNumeros.slice(0, 3)}-${apenasNumeros.slice(3, 11)}`;
-                const resto = apenasNumeros.slice(11, 17);
+            if (apenasNumeros.length >= 8) {
+                const awb8 = apenasNumeros.slice(0, 8);
+                const resto = apenasNumeros.slice(8, 14);
+                const raiz = `957-${awb8}`;
                 return {
                     raiz,
                     exibicao: (permitirSufixo && resto) ? `${raiz}-${resto}` : raiz
                 };
             }
+
             return null;
+        }
+
+        function validarParsedGuia(parsed, permitirSufixo) {
+            if (!parsed || !/^957-\d{8}$/.test(parsed.raiz)) return false;
+            if (!permitirSufixo) return parsed.exibicao === parsed.raiz;
+            return /^957-\d{8}(?:-\d{1,6})?$/.test(parsed.exibicao);
         }
 
         function obterRaiz12(awb) {
@@ -1133,9 +1143,8 @@
 
         function adicionarGuiaPendente(codigoBruto, permitirSufixo = false) {
             const parsed = formatarGuiaComSufixo(codigoBruto, permitirSufixo);
-            const padraoValido = permitirSufixo ? /^957-\d{8}(?:-\d{1,6})?$/ : /^957-\d{8}$/;
 
-            if (!parsed || !padraoValido.test(parsed.exibicao)) {
+            if (!validarParsedGuia(parsed, permitirSufixo)) {
                 feedbackErro();
                 const msgErro = permitirSufixo
                     ? "⚠️ Guia inválida! Formato esperado: 957-XXXXXXXX-0001."
@@ -1573,9 +1582,8 @@
 
         function adicionarGuiaNoPainelInline(painel, codigoBruto, permitirSufixo = false) {
             const parsed = formatarGuiaComSufixo(codigoBruto, permitirSufixo);
-            const padraoValido = permitirSufixo ? /^957-\d{8}(?:-\d{1,6})?$/ : /^957-\d{8}$/;
 
-            if (!parsed || !padraoValido.test(parsed.exibicao)) {
+            if (!validarParsedGuia(parsed, permitirSufixo)) {
                 feedbackErro();
                 const msgErro = permitirSufixo
                     ? "⚠️ Guia inválida! Formato esperado: 957-XXXXXXXX-0001."
