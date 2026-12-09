@@ -8,6 +8,7 @@
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
     <style>
@@ -242,6 +243,11 @@
             color: #fff;
         }
 
+        .btn-ocr {
+            background: #0f766e;
+            color: #fff;
+        }
+
         .btn-add-barrow-voo {
             background: #1a73e8;
             color: #fff;
@@ -339,7 +345,7 @@
             align-items: center;
             gap: 10px;
             padding: 12px 14px;
-            background: rgba(15, 23, 42, 0.9);
+            background: rgba(15, 23, 42, 0.92);
             color: #ffffff;
             font-size: 13px;
             font-weight: bold;
@@ -368,27 +374,73 @@
             justify-content: center;
         }
 
-        #leitor-html5-qrcode {
-            width: 100% !important;
-            height: 100% !important;
-            border: none !important;
-        }
-
-        #leitor-html5-qrcode video {
+        #leitor-html5-qrcode,
+        #video-foto-ocr {
             width: 100% !important;
             height: 100% !important;
             object-fit: cover !important;
+            border: none !important;
+        }
+
+        .mira-foto-numero {
+            position: absolute;
+            width: 88%;
+            height: 18%;
+            max-height: 120px;
+            border: 3px solid #22c55e;
+            border-radius: 10px;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+            pointer-events: none;
+            z-index: 10001;
         }
 
         .camera-fullscreen-rodape {
             position: relative;
             z-index: 10002;
-            background: rgba(15, 23, 42, 0.9);
+            background: rgba(15, 23, 42, 0.92);
             color: #f8fafc;
             padding: 10px 14px;
             text-align: center;
             font-size: 13px;
             font-weight: bold;
+        }
+
+        .btn-capturar-foto-agora {
+            background: #16a34a;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        /* Modal OCR */
+        .modal-ocr {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            z-index: 10010;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        .modal-ocr.ativo {
+            display: flex;
+        }
+
+        .modal-ocr-box {
+            width: 100%;
+            max-width: 440px;
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
         }
 
         .alerta-toast {
@@ -676,16 +728,49 @@
 </head>
 
 <body>
+    <canvas id="canvas-captura-ocr" style="display:none;"></canvas>
+
+    <div id="modal-ocr" class="modal-ocr">
+        <div class="modal-ocr-box">
+            <div style="font-size:15px; font-weight:bold; color:#0f766e; margin-bottom:8px;">
+                📸 Conferir Número Lido (Topo da Etiqueta)
+            </div>
+            <div id="status-ocr-processo" style="font-size:12px; color:#475569; margin-bottom:8px;">
+                Lendo número na foto...
+            </div>
+            <label for="campo-resultado-ocr">Número detectado (edite se precisar):</label>
+            <input type="text" id="campo-resultado-ocr" class="input-bipagem" placeholder="Ex: 957-38557245 1/2">
+            <div id="aviso-duplicata-ocr"
+                style="display:none; margin-top:8px; padding:8px 10px; border-radius:8px; background:#fee2e2; color:#991b1b; font-size:12px; font-weight:bold;">
+            </div>
+            <div style="display:flex; gap:8px; margin-top:12px;">
+                <button type="button" class="btn btn-add-pallet" style="margin-top:0; flex:2;"
+                    onclick="confirmarResultadoOcr()">
+                    ✅ Confirmar Número
+                </button>
+                <button type="button" class="btn-acao-limpa" style="flex:1;" onclick="fecharModalOcr()">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div id="overlay-camera-fullscreen" class="overlay-camera-fullscreen">
         <div class="camera-fullscreen-topo">
-            <span>📷 Leitor Livre — Aponte para o código de barras</span>
+            <span id="titulo-overlay-camera">📷 Formato 957-XXXXXXXX-XXXX (2 leituras iguais)</span>
             <button type="button" class="btn-fechar-fullscreen" onclick="pararCamera1D()">⏹️ Fechar</button>
         </div>
         <div class="camera-fullscreen-viewport">
             <div id="leitor-html5-qrcode"></div>
+            <video id="video-foto-ocr" autoplay playsinline muted style="display:none;"></video>
+            <div id="mira-foto-numero" class="mira-foto-numero" style="display:none;"></div>
         </div>
         <div id="status-camera-leitura" class="camera-fullscreen-rodape">
-            Aguardando leitura do código...
+            Aponte para o código de barras (aguardando 1ª leitura)
+            <button type="button" id="btn-capturar-foto-agora" class="btn-capturar-foto-agora" style="display:none;"
+                onclick="capturarFotoAoVivoOcr()">
+                📸 Tirar Foto Agora
+            </button>
         </div>
     </div>
 
@@ -742,15 +827,20 @@
 
         <div class="secao-box">
             <div class="secao-titulo">Bipagem de Guias</div>
-            <label>BIPAR ETIQUETA OU DIGITAR (12 CARACTERES: 957-XXXXXXXX)</label>
-            <input type="text" id="input-guia" class="input-bipagem" placeholder="957-XXXXXXXX" maxlength="17"
+            <label>BIPAR ETIQUETA, TIRAR FOTO DO NÚMERO OU DIGITAR</label>
+            <input type="text" id="input-guia" class="input-bipagem" placeholder="957-38557245-0001" maxlength="25"
                 inputmode="numeric" autofocus>
 
             <div id="toast-msg" class="alerta-toast"></div>
 
-            <button type="button" class="btn btn-camera" id="btn-abrir-cam-topo" onclick="iniciarCamera1D('topo')">
-                📷 Escanear (Leitor Livre)
-            </button>
+            <div class="grid-2" style="margin-bottom:0;">
+                <button type="button" class="btn btn-camera" id="btn-abrir-cam-topo" onclick="iniciarCamera1D('topo')">
+                    📷 Escanear Código
+                </button>
+                <button type="button" class="btn btn-ocr" onclick="abrirCameraFotoOcr('topo')">
+                    📸 Abrir Câmera (Foto)
+                </button>
+            </div>
 
             <div style="margin-top: 10px; font-size: 13px; font-weight: bold; color: #1a73e8;">
                 Guias vinculadas a este lançamento: <span id="qtd-guias-atual">0</span>
@@ -841,8 +931,211 @@
         let cameraAtiva = false;
         let contextoCameraAtual = null;
         let leituraProcessadaNestaSessao = false;
+        let ultimaLeituraCandidata = "";
+        let contagemLeituraCandidata = 0;
+
+        let contextoOcrAtual = null;
+        let streamFotoOcr = null;
+        let modoCameraFotoAtivo = false;
 
         const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycby-1My3lvAoLpuCgO_FljOBSHo9SRaM69-m-DXXrC6OW9PL23mKXVDZlpGFzmFMBfzY/exec";
+
+        function normalizarNumeracaoExata(texto) {
+            return String(texto || "").trim().toUpperCase().replace(/\s+/g, " ");
+        }
+
+        function verificarNumeracaoJaExiste(valorExato, vooAlvo = null, dataAlvo = null, ignorarId = null) {
+            const alvo = normalizarNumeracaoExata(valorExato);
+            if (!alvo) return false;
+
+            const naFilaTopo = guiasPendentes.some(g => normalizarNumeracaoExata(normalizarGuiaItem(g).awb) === alvo);
+            if (naFilaTopo && contextoOcrAtual === "topo") return true;
+
+            const voo = vooAlvo || obterVooSelecionado();
+            const data = dataAlvo || document.getElementById("campo-data-seguinte").value;
+
+            return registrosEmbarque.some(reg =>
+                reg.id !== ignorarId &&
+                reg.voo === voo &&
+                reg.data === data &&
+                (reg.guias || []).some(g => normalizarNumeracaoExata(normalizarGuiaItem(g).awb) === alvo)
+            );
+        }
+
+        function fecharModalOcr() {
+            const modal = document.getElementById("modal-ocr");
+            if (modal) modal.classList.remove("ativo");
+            contextoOcrAtual = null;
+        }
+
+        function extrairTextoNumeroEtiqueta(textoBruto) {
+            const limpo = String(textoBruto || "").toUpperCase();
+            const matchGuiaComVolume = limpo.match(/957[-\s]?\d{8}(?:[-\s]?\d{1,6})?(?:\s+\d+\/\d+)?/);
+            if (matchGuiaComVolume) {
+                return normalizarNumeracaoExata(matchGuiaComVolume[0]);
+            }
+            const linhas = limpo.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const linhaComNumeros = linhas.find(l => /\d{6,}/.test(l));
+            return normalizarNumeracaoExata(linhaComNumeros || limpo);
+        }
+
+        async function abrirCameraFotoOcr(contexto) {
+            await pararCamera1D();
+            contextoOcrAtual = contexto;
+
+            const overlay = document.getElementById("overlay-camera-fullscreen");
+            const tituloEl = document.getElementById("titulo-overlay-camera");
+            const leitorQrEl = document.getElementById("leitor-html5-qrcode");
+            const videoEl = document.getElementById("video-foto-ocr");
+            const miraEl = document.getElementById("mira-foto-numero");
+            const statusEl = document.getElementById("status-camera-leitura");
+            const btnCapturar = document.getElementById("btn-capturar-foto-agora");
+
+            if (!overlay || !videoEl) return;
+
+            overlay.classList.add("ativa");
+            if (tituloEl) tituloEl.innerText = "📸 Alinhe o número em negrito na mira";
+            if (leitorQrEl) leitorQrEl.style.display = "none";
+            videoEl.style.display = "block";
+            if (miraEl) miraEl.style.display = "block";
+            if (btnCapturar) btnCapturar.style.display = "block";
+            if (statusEl) {
+                statusEl.firstChild && (statusEl.firstChild.nodeValue = "Abrindo câmera traseira para foto... ");
+            }
+
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error("Câmera ao vivo não suportada neste navegador.");
+                }
+                streamFotoOcr = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: { ideal: "environment" },
+                        width: { ideal: 1920 },
+                        height: { ideal: 1080 }
+                    },
+                    audio: false
+                });
+                videoEl.srcObject = streamFotoOcr;
+                await videoEl.play();
+                modoCameraFotoAtivo = true;
+                if (statusEl && statusEl.firstChild) {
+                    statusEl.firstChild.nodeValue = "Enquadre o número na faixa verde e toque em Tirar Foto Agora ";
+                }
+            } catch (err) {
+                alert("Erro ao abrir câmera ao vivo: " + err.message);
+                await pararCamera1D();
+            }
+        }
+
+        async function capturarFotoAoVivoOcr() {
+            const videoEl = document.getElementById("video-foto-ocr");
+            const canvas = document.getElementById("canvas-captura-ocr");
+            if (!videoEl || !canvas || !streamFotoOcr) return;
+
+            const vw = videoEl.videoWidth || 1280;
+            const vh = videoEl.videoHeight || 720;
+
+            const cropW = Math.floor(vw * 0.88);
+            const cropH = Math.floor(vh * 0.22);
+            const cropX = Math.floor((vw - cropW) / 2);
+            const cropY = Math.floor((vh - cropH) / 2);
+
+            canvas.width = cropW;
+            canvas.height = cropH;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(videoEl, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+            const imagemRecortada = canvas.toDataURL("image/png");
+            const contextoSalvo = contextoOcrAtual;
+            await pararCamera1D();
+            contextoOcrAtual = contextoSalvo;
+
+            const modal = document.getElementById("modal-ocr");
+            const statusEl = document.getElementById("status-ocr-processo");
+            const campoRes = document.getElementById("campo-resultado-ocr");
+            const avisoDup = document.getElementById("aviso-duplicata-ocr");
+
+            if (modal) modal.classList.add("ativo");
+            if (statusEl) statusEl.innerText = "Reconhecendo número na foto capturada...";
+            if (campoRes) campoRes.value = "";
+            if (avisoDup) avisoDup.style.display = "none";
+
+            try {
+                if (!window.Tesseract) {
+                    throw new Error("Biblioteca OCR não carregada.");
+                }
+                const { data } = await window.Tesseract.recognize(imagemRecortada, "eng");
+                const detectado = extrairTextoNumeroEtiqueta(data?.text || "");
+                if (campoRes) campoRes.value = detectado;
+                if (statusEl) {
+                    statusEl.innerText = detectado
+                        ? "Confira o número antes de confirmar:"
+                        : "Não foi possível ler claramente. Digite ou ajuste abaixo:";
+                }
+
+                let vooCtx = null;
+                let dataCtx = null;
+                if (contextoOcrAtual && contextoOcrAtual !== "topo") {
+                    const painel = document.getElementById(contextoOcrAtual);
+                    if (painel) {
+                        vooCtx = painel.dataset.voo;
+                        dataCtx = painel.dataset.data;
+                    }
+                }
+
+                if (detectado && verificarNumeracaoJaExiste(detectado, vooCtx, dataCtx, idEmEdicao)) {
+                    feedbackErro();
+                    if (avisoDup) {
+                        avisoDup.style.display = "block";
+                        avisoDup.innerText = `⚠️ ATENÇÃO: A numeração "${detectado}" já foi bipada/lançada!`;
+                    }
+                }
+            } catch (err) {
+                if (statusEl) statusEl.innerText = "Erro no OCR: " + err.message;
+                feedbackErro();
+            }
+        }
+
+        function confirmarResultadoOcr() {
+            const campoRes = document.getElementById("campo-resultado-ocr");
+            const valor = normalizarNumeracaoExata(campoRes ? campoRes.value : "");
+            if (!valor) {
+                alert("⚠️ Informe ou confira a numeração antes de confirmar.");
+                return;
+            }
+
+            if (contextoOcrAtual === "topo") {
+                const jaExiste = verificarNumeracaoJaExiste(valor, null, null, idEmEdicao);
+                if (jaExiste) {
+                    feedbackErro();
+                    mostrarToast(`⚠️ A numeração "${valor}" já foi bipada!`, "#fff3cd", "#664d03");
+                } else {
+                    guiasPendentes.push({ awb: valor, conferida: false });
+                    feedbackSucesso();
+                    mostrarToast(`✅ Numeração "${valor}" adicionada!`, "#d4edda", "#155724");
+                    renderizarGuiasPendentes();
+                }
+            } else if (contextoOcrAtual) {
+                const painel = document.getElementById(contextoOcrAtual);
+                if (painel) {
+                    const boxTags = painel.querySelector(".inline-tags-guias");
+                    const atuais = JSON.parse(boxTags.dataset.guias || "[]").map(normalizarGuiaItem);
+                    const jaExiste = atuais.some(g => normalizarNumeracaoExata(g.awb) === valor) ||
+                        verificarNumeracaoJaExiste(valor, painel.dataset.voo, painel.dataset.data);
+                    if (jaExiste) {
+                        feedbackErro();
+                        mostrarToast(`⚠️ A numeração "${valor}" já foi bipada neste voo!`, "#fff3cd", "#664d03");
+                    } else {
+                        atuais.push({ awb: valor, conferida: false });
+                        renderizarTagsInline(painel, atuais);
+                        feedbackSucesso();
+                        mostrarToast(`✅ Numeração "${valor}" adicionada ao barrow!`, "#d4edda", "#155724");
+                    }
+                }
+            }
+
+            fecharModalOcr();
+        }
 
         function criarPalletObj(pesoInformado = "", tara = "", descricao = "") {
             const pInf = parseFloat(String(pesoInformado).replace(",", ".")) || 0;
@@ -1366,8 +1659,12 @@
                 ultimoTempoTecla = agora;
 
                 if (intervalo > 45) {
-                    const nums = inputGuia.value.replace(/\D/g, "").slice(0, 11);
-                    inputGuia.value = nums.length > 3 ? `${nums.slice(0, 3)}-${nums.slice(3)}` : nums;
+                    const nums = inputGuia.value.replace(/\D/g, "").slice(0, 15);
+                    if (nums.length <= 11) {
+                        inputGuia.value = nums.length > 3 ? `${nums.slice(0, 3)}-${nums.slice(3)}` : nums;
+                    } else {
+                        inputGuia.value = `${nums.slice(0, 3)}-${nums.slice(3, 11)}-${nums.slice(11)}`;
+                    }
                     bufferLeitor = inputGuia.value;
                 } else {
                     bufferLeitor += (e.data || "");
@@ -1479,9 +1776,9 @@
             }
 
             const apenasNumeros = texto.replace(/\D/g, "");
-            if (apenasNumeros.length >= 8 && apenasNumeros.length <= 16) {
-                const awb8 = apenasNumeros.slice(0, 8);
-                const resto = apenasNumeros.slice(8, 14);
+            if (apenasNumeros.length >= 11 && apenasNumeros.length <= 17) {
+                const awb8 = apenasNumeros.slice(3, 11);
+                const resto = apenasNumeros.slice(11, 17);
                 const raiz = `957-${awb8}`;
                 return {
                     raiz,
@@ -1519,33 +1816,17 @@
             );
         }
 
-        // Modo livre para câmera (sem restrições de formato) + validação normal para digitação
         function adicionarGuiaPendente(codigoBruto, permitirSufixo = false, vindoDaCamera = false) {
-            if (vindoDaCamera) {
-                const valorLivre = String(codigoBruto || "").trim().toUpperCase();
-                if (!valorLivre) return false;
-
-                const jaNaFila = guiasPendentes.some(g => normalizarGuiaItem(g).awb === valorLivre);
-                if (jaNaFila) {
-                    feedbackErro();
-                    mostrarToast(`🚫 Código ${valorLivre} já está na lista!`, "#f8d7da", "#721c24");
-                    return true;
-                }
-
-                guiasPendentes.push({ awb: valorLivre, conferida: false });
-                feedbackSucesso();
-                mostrarToast(`✅ Lido: ${valorLivre}`, "#d4edda", "#155724");
-                renderizarGuiasPendentes();
-                return true;
-            }
-
             const parsed = formatarGuiaComSufixo(codigoBruto, permitirSufixo);
+
             if (!validarParsedGuia(parsed, permitirSufixo)) {
-                feedbackErro();
-                const msgErro = permitirSufixo
-                    ? "⚠️ Guia inválida! Formato esperado: 957-XXXXXXXX-0001."
-                    : "⚠️ Guia incompleta ou inválida! Digite 12 caracteres (957-XXXXXXXX).";
-                mostrarToast(msgErro, "#f8d7da", "#721c24");
+                if (!vindoDaCamera) {
+                    feedbackErro();
+                    const msgErro = permitirSufixo
+                        ? "⚠️ Guia inválida! Formato esperado: 957-38557245-0001."
+                        : "⚠️ Guia incompleta ou inválida! Digite 12 caracteres (957-XXXXXXXX).";
+                    mostrarToast(msgErro, "#f8d7da", "#721c24");
+                }
                 return false;
             }
 
@@ -1555,7 +1836,7 @@
 
             if (jaNaFilaAtual || guiaJaExisteNoVoo(vooAtual, dataSeguinte, parsed.raiz, idEmEdicao)) {
                 feedbackErro();
-                mostrarToast(`🚫 BLOQUEADO! A guia ${parsed.raiz} já foi bipada neste voo!`, "#f8d7da", "#721c24");
+                mostrarToast(`⚠️ AVISO: A numeração ${parsed.raiz} já foi bipada/lançada neste voo!`, "#fff3cd", "#664d03");
                 return true;
             }
 
@@ -1845,11 +2126,14 @@
                             </div>
 
                             <div style="margin-bottom:10px;">
-                                <label>Bipar Etiqueta ou Digitar (12 Caracteres: 957-XXXXXXXX):</label>
-                                <input type="text" class="input-bipagem inline-guia" placeholder="957-XXXXXXXX" maxlength="17" inputmode="numeric"
+                                <label>Bipar Etiqueta, Tirar Foto do Número ou Digitar:</label>
+                                <input type="text" class="input-bipagem inline-guia" placeholder="957-38557245-0001" maxlength="25" inputmode="numeric"
                                     oninput="handleInputInlineGuia(this)" onkeydown="handleKeyInlineGuia(event, this)">
 
-                                <button type="button" class="btn btn-camera" onclick="iniciarCamera1D('${formId}')">📷 Escanear (Leitor Livre)</button>
+                                <div class="grid-2" style="margin-bottom:0;">
+                                    <button type="button" class="btn btn-camera" onclick="iniciarCamera1D('${formId}')">📷 Escanear Código</button>
+                                    <button type="button" class="btn btn-ocr" onclick="abrirCameraFotoOcr('${formId}')">📸 Abrir Câmera (Foto)</button>
+                                </div>
 
                                 <div class="inline-tags-guias" data-guias="[]" style="margin-top:6px;">
                                     <span style="color:#888; font-style:italic; font-size:12px;">Nenhuma guia bipada neste barrow.</span>
@@ -2059,47 +2343,37 @@
         }
 
         function handleInputInlineGuia(inputEl) {
-            const nums = inputEl.value.replace(/\D/g, "").slice(0, 11);
-            inputEl.value = nums.length > 3 ? `${nums.slice(0, 3)}-${nums.slice(3)}` : nums;
+            const nums = inputEl.value.replace(/\D/g, "").slice(0, 15);
+            if (nums.length <= 11) {
+                inputEl.value = nums.length > 3 ? `${nums.slice(0, 3)}-${nums.slice(3)}` : nums;
+            } else {
+                inputEl.value = `${nums.slice(0, 3)}-${nums.slice(3, 11)}-${nums.slice(11)}`;
+            }
         }
 
         function adicionarGuiaNoPainelInline(painel, codigoBruto, permitirSufixo = false, vindoDaCamera = false) {
-            const boxTags = painel.querySelector(".inline-tags-guias");
-            const atuais = JSON.parse(boxTags.dataset.guias || "[]").map(normalizarGuiaItem);
-
-            if (vindoDaCamera) {
-                const valorLivre = String(codigoBruto || "").trim().toUpperCase();
-                if (!valorLivre) return false;
-
-                if (atuais.some(g => g.awb === valorLivre)) {
-                    feedbackErro();
-                    mostrarToast(`🚫 Código ${valorLivre} já está na lista!`, "#f8d7da", "#721c24");
-                    return true;
-                }
-
-                atuais.push({ awb: valorLivre, conferida: false });
-                renderizarTagsInline(painel, atuais);
-                feedbackSucesso();
-                mostrarToast(`✅ Lido: ${valorLivre}`, "#d4edda", "#155724");
-                return true;
-            }
-
             const parsed = formatarGuiaComSufixo(codigoBruto, permitirSufixo);
+
             if (!validarParsedGuia(parsed, permitirSufixo)) {
-                feedbackErro();
-                const msgErro = permitirSufixo
-                    ? "⚠️ Guia inválida! Formato esperado: 957-XXXXXXXX-0001."
-                    : "⚠️ Guia incompleta ou inválida! Digite 12 caracteres (957-XXXXXXXX).";
-                mostrarToast(msgErro, "#f8d7da", "#721c24");
+                if (!vindoDaCamera) {
+                    feedbackErro();
+                    const msgErro = permitirSufixo
+                        ? "⚠️ Guia inválida! Formato esperado: 957-38557245-0001."
+                        : "⚠️ Guia incompleta ou inválida! Digite 12 caracteres (957-XXXXXXXX).";
+                    mostrarToast(msgErro, "#f8d7da", "#721c24");
+                }
                 return false;
             }
 
             const voo = painel.dataset.voo;
             const data = painel.dataset.data;
+            const boxTags = painel.querySelector(".inline-tags-guias");
+            const atuais = JSON.parse(boxTags.dataset.guias || "[]").map(normalizarGuiaItem);
+
             const jaNaFila = atuais.some(g => obterRaiz12(g.awb) === parsed.raiz);
             if (jaNaFila || guiaJaExisteNoVoo(voo, data, parsed.raiz)) {
                 feedbackErro();
-                mostrarToast(`🚫 BLOQUEADO! A guia ${parsed.raiz} já foi bipada neste voo!`, "#f8d7da", "#721c24");
+                mostrarToast(`⚠️ AVISO: A numeração ${parsed.raiz} já foi bipada/lançada neste voo!`, "#fff3cd", "#664d03");
                 return true;
             }
 
@@ -2188,25 +2462,39 @@
 
         function processarLeituraDetectada(rawCode) {
             if (!cameraAtiva || leituraProcessadaNestaSessao || !rawCode) return;
-            const limpo = String(rawCode).trim().toUpperCase();
-            if (!limpo) return;
+            const parsed = formatarGuiaComSufixo(rawCode, true);
+            if (!validarParsedGuia(parsed, true)) return;
+
+            const codigoFormatado = parsed.exibicao;
+            if (codigoFormatado === ultimaLeituraCandidata) {
+                contagemLeituraCandidata += 1;
+            } else {
+                ultimaLeituraCandidata = codigoFormatado;
+                contagemLeituraCandidata = 1;
+            }
 
             const statusEl = document.getElementById("status-camera-leitura");
-            if (statusEl) {
-                statusEl.innerText = `Lido: ${limpo}`;
+            if (contagemLeituraCandidata < 2) {
+                if (statusEl && statusEl.firstChild) {
+                    statusEl.firstChild.nodeValue = `Detectado ${codigoFormatado} — confirme mais uma vez... `;
+                }
+                return;
             }
 
             let encerrouLeitura = false;
             if (contextoCameraAtual === "topo") {
-                encerrouLeitura = adicionarGuiaPendente(limpo, true, true);
+                encerrouLeitura = adicionarGuiaPendente(codigoFormatado, true, true);
             } else if (contextoCameraAtual) {
                 const painel = document.getElementById(contextoCameraAtual);
-                if (painel) encerrouLeitura = adicionarGuiaNoPainelInline(painel, limpo, true, true);
+                if (painel) encerrouLeitura = adicionarGuiaNoPainelInline(painel, codigoFormatado, true, true);
             }
 
             if (encerrouLeitura) {
                 leituraProcessadaNestaSessao = true;
                 pararCamera1D();
+            } else {
+                ultimaLeituraCandidata = "";
+                contagemLeituraCandidata = 0;
             }
         }
 
@@ -2214,13 +2502,27 @@
             await pararCamera1D();
 
             const overlay = document.getElementById("overlay-camera-fullscreen");
+            const tituloEl = document.getElementById("titulo-overlay-camera");
+            const leitorQrEl = document.getElementById("leitor-html5-qrcode");
+            const videoEl = document.getElementById("video-foto-ocr");
+            const miraEl = document.getElementById("mira-foto-numero");
             const statusEl = document.getElementById("status-camera-leitura");
+            const btnCapturar = document.getElementById("btn-capturar-foto-agora");
+
             if (!overlay) return;
+
+            if (tituloEl) tituloEl.innerText = "📷 Formato 957-XXXXXXXX-XXXX (2 leituras iguais)";
+            if (videoEl) videoEl.style.display = "none";
+            if (miraEl) miraEl.style.display = "none";
+            if (btnCapturar) btnCapturar.style.display = "none";
+            if (leitorQrEl) leitorQrEl.style.display = "block";
 
             overlay.classList.add("ativa");
             contextoCameraAtual = contexto;
             leituraProcessadaNestaSessao = false;
-            if (statusEl) statusEl.innerText = "Abrindo câmera...";
+            ultimaLeituraCandidata = "";
+            contagemLeituraCandidata = 0;
+            if (statusEl && statusEl.firstChild) statusEl.firstChild.nodeValue = "Abrindo câmera... ";
 
             try {
                 html5QrScanner = new Html5Qrcode("leitor-html5-qrcode", {
@@ -2248,7 +2550,9 @@
                 );
 
                 cameraAtiva = true;
-                if (statusEl) statusEl.innerText = "Aponte para o código de barras (leitura livre)";
+                if (statusEl && statusEl.firstChild) {
+                    statusEl.firstChild.nodeValue = "Aponte para o código (ex: 957385572450001) ";
+                }
             } catch (err) {
                 alert("Erro ao acessar a câmera: " + err);
                 await pararCamera1D();
@@ -2257,7 +2561,29 @@
 
         async function pararCamera1D() {
             cameraAtiva = false;
+            modoCameraFotoAtivo = false;
             leituraProcessadaNestaSessao = false;
+            ultimaLeituraCandidata = "";
+            contagemLeituraCandidata = 0;
+
+            if (streamFotoOcr) {
+                try {
+                    streamFotoOcr.getTracks().forEach(track => track.stop());
+                } catch (e) { }
+                streamFotoOcr = null;
+            }
+
+            const videoEl = document.getElementById("video-foto-ocr");
+            if (videoEl) {
+                videoEl.srcObject = null;
+                videoEl.style.display = "none";
+            }
+
+            const miraEl = document.getElementById("mira-foto-numero");
+            if (miraEl) miraEl.style.display = "none";
+
+            const btnCapturar = document.getElementById("btn-capturar-foto-agora");
+            if (btnCapturar) btnCapturar.style.display = "none";
 
             if (html5QrScanner) {
                 try {
