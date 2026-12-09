@@ -247,7 +247,7 @@
 
         .camera-box {
             width: 100%;
-            height: 220px;
+            height: 240px;
             overflow: hidden;
             border-radius: 10px;
             margin-top: 10px;
@@ -255,6 +255,7 @@
             position: relative;
             border: 3px solid #1a73e8;
             background: #000;
+            scroll-margin-top: 20px;
         }
 
         .camera-box video,
@@ -718,8 +719,7 @@
 
         let cameraAtiva = false;
         let contextoCameraAtual = null;
-        let ultimaLeituraCam = "";
-        let tempoUltimaLeitura = 0;
+        let leituraProcessadaNestaSessao = false;
 
         const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycby-1My3lvAoLpuCgO_FljOBSHo9SRaM69-m-DXXrC6OW9PL23mKXVDZlpGFzmFMBfzY/exec";
 
@@ -972,7 +972,7 @@
                     e.preventDefault();
                     const ehBipagem = bufferLeitor.length > 12;
                     const valorParaProcessar = ehBipagem ? bufferLeitor : inputGuia.value;
-                    adicionarGuiaPendente(valorParaProcessar, ehBipagem);
+                    adicionarGuiaPendente(valorParaProcessar, ehBipagem, false);
                     inputGuia.value = "";
                     bufferLeitor = "";
                 }
@@ -1087,7 +1087,7 @@
             ).join("");
         }
 
-        function formatarGuiaComSufixo(raw, permitirSufixo = false) {
+        function formatarGuiaComSufixo(raw, permitirSufixo = false, exigirPrefixo957 = false) {
             const texto = String(raw || "").trim().toUpperCase();
 
             const matchCom957 = texto.match(/957[-\s]?(\d{8})(?:[-\s]?(\d{1,6}))?/);
@@ -1100,8 +1100,10 @@
                 };
             }
 
+            if (exigirPrefixo957) return null;
+
             const apenasNumeros = texto.replace(/\D/g, "");
-            if (apenasNumeros.length >= 8) {
+            if (apenasNumeros.length >= 8 && apenasNumeros.length <= 14) {
                 const awb8 = apenasNumeros.slice(0, 8);
                 const resto = apenasNumeros.slice(8, 14);
                 const raiz = `957-${awb8}`;
@@ -1121,7 +1123,7 @@
         }
 
         function obterRaiz12(awb) {
-            const parsed = formatarGuiaComSufixo(awb, true);
+            const parsed = formatarGuiaComSufixo(awb, true, false);
             return parsed ? parsed.raiz : String(awb).slice(0, 12);
         }
 
@@ -1141,16 +1143,18 @@
             );
         }
 
-        function adicionarGuiaPendente(codigoBruto, permitirSufixo = false) {
-            const parsed = formatarGuiaComSufixo(codigoBruto, permitirSufixo);
+        function adicionarGuiaPendente(codigoBruto, permitirSufixo = false, vindoDaCamera = false) {
+            const parsed = formatarGuiaComSufixo(codigoBruto, permitirSufixo, vindoDaCamera);
 
             if (!validarParsedGuia(parsed, permitirSufixo)) {
-                feedbackErro();
-                const msgErro = permitirSufixo
-                    ? "⚠️ Guia inválida! Formato esperado: 957-XXXXXXXX-0001."
-                    : "⚠️ Guia incompleta ou inválida! Digite 12 caracteres (957-XXXXXXXX).";
-                mostrarToast(msgErro, "#f8d7da", "#721c24");
-                return;
+                if (!vindoDaCamera) {
+                    feedbackErro();
+                    const msgErro = permitirSufixo
+                        ? "⚠️ Guia inválida! Formato esperado: 957-XXXXXXXX-0001."
+                        : "⚠️ Guia incompleta ou inválida! Digite 12 caracteres (957-XXXXXXXX).";
+                    mostrarToast(msgErro, "#f8d7da", "#721c24");
+                }
+                return false;
             }
 
             const vooAtual = obterVooSelecionado();
@@ -1160,13 +1164,14 @@
             if (jaNaFilaAtual || guiaJaExisteNoVoo(vooAtual, dataSeguinte, parsed.raiz, idEmEdicao)) {
                 feedbackErro();
                 mostrarToast(`🚫 BLOQUEADO! A guia ${parsed.raiz} já foi bipada neste voo!`, "#f8d7da", "#721c24");
-                return;
+                return true;
             }
 
             guiasPendentes.push({ awb: parsed.exibicao, conferida: false });
             feedbackSucesso();
             mostrarToast(`✅ Guia ${parsed.exibicao} adicionada!`, "#d4edda", "#155724");
             renderizarGuiasPendentes();
+            return true;
         }
 
         function removerGuiaPendente(awb) {
@@ -1580,16 +1585,18 @@
             inputEl.value = nums.length > 3 ? `${nums.slice(0, 3)}-${nums.slice(3)}` : nums;
         }
 
-        function adicionarGuiaNoPainelInline(painel, codigoBruto, permitirSufixo = false) {
-            const parsed = formatarGuiaComSufixo(codigoBruto, permitirSufixo);
+        function adicionarGuiaNoPainelInline(painel, codigoBruto, permitirSufixo = false, vindoDaCamera = false) {
+            const parsed = formatarGuiaComSufixo(codigoBruto, permitirSufixo, vindoDaCamera);
 
             if (!validarParsedGuia(parsed, permitirSufixo)) {
-                feedbackErro();
-                const msgErro = permitirSufixo
-                    ? "⚠️ Guia inválida! Formato esperado: 957-XXXXXXXX-0001."
-                    : "⚠️ Guia incompleta ou inválida! Digite 12 caracteres (957-XXXXXXXX).";
-                mostrarToast(msgErro, "#f8d7da", "#721c24");
-                return;
+                if (!vindoDaCamera) {
+                    feedbackErro();
+                    const msgErro = permitirSufixo
+                        ? "⚠️ Guia inválida! Formato esperado: 957-XXXXXXXX-0001."
+                        : "⚠️ Guia incompleta ou inválida! Digite 12 caracteres (957-XXXXXXXX).";
+                    mostrarToast(msgErro, "#f8d7da", "#721c24");
+                }
+                return false;
             }
 
             const voo = painel.dataset.voo;
@@ -1601,20 +1608,21 @@
             if (jaNaFila || guiaJaExisteNoVoo(voo, data, parsed.raiz)) {
                 feedbackErro();
                 mostrarToast(`🚫 BLOQUEADO! A guia ${parsed.raiz} já foi bipada neste voo!`, "#f8d7da", "#721c24");
-                return;
+                return true;
             }
 
             atuais.push({ awb: parsed.exibicao, conferida: false });
             renderizarTagsInline(painel, atuais);
             feedbackSucesso();
             mostrarToast(`✅ Guia ${parsed.exibicao} adicionada ao barrow!`, "#d4edda", "#155724");
+            return true;
         }
 
         function handleKeyInlineGuia(e, inputEl) {
             if (e.key === "Enter") {
                 e.preventDefault();
                 const painel = inputEl.closest(".painel-add-barrow-inline");
-                adicionarGuiaNoPainelInline(painel, inputEl.value, false);
+                adicionarGuiaNoPainelInline(painel, inputEl.value, false, false);
                 inputEl.value = "";
             }
         }
@@ -1689,6 +1697,16 @@
             salvarStorage();
         }
 
+        function centralizarCameraNaTela(camContainer) {
+            if (!camContainer) return;
+            requestAnimationFrame(() => {
+                camContainer.scrollIntoView({ behavior: "smooth", block: "center" });
+            });
+            setTimeout(() => {
+                camContainer.scrollIntoView({ behavior: "smooth", block: "center" });
+            }, 350);
+        }
+
         function iniciarCamera1D(containerId, contexto) {
             pararCamera1D();
 
@@ -1697,6 +1715,7 @@
 
             camContainer.style.display = "block";
             contextoCameraAtual = contexto;
+            leituraProcessadaNestaSessao = false;
 
             if (contexto === "topo") {
                 document.getElementById("btn-abrir-cam-topo").style.display = "none";
@@ -1708,6 +1727,8 @@
                     painel.querySelector(".btn-fechar-cam-inline").style.display = "flex";
                 }
             }
+
+            centralizarCameraNaTela(camContainer);
 
             Quagga.init({
                 inputStream: {
@@ -1726,7 +1747,7 @@
                 },
                 numOfWorkers: navigator.hardwareConcurrency ? Math.min(navigator.hardwareConcurrency, 4) : 2,
                 decoder: {
-                    readers: ["code_128_reader", "i2of5_reader", "code_39_reader"]
+                    readers: ["code_128_reader"]
                 },
                 locate: true
             }, function (err) {
@@ -1737,21 +1758,25 @@
                 }
                 Quagga.start();
                 cameraAtiva = true;
+                centralizarCameraNaTela(camContainer);
             });
 
             Quagga.onDetected(function (result) {
+                if (!cameraAtiva || leituraProcessadaNestaSessao) return;
                 const code = result?.codeResult?.code;
-                const agora = Date.now();
-                if (code && (code !== ultimaLeituraCam || agora - tempoUltimaLeitura > 1500)) {
-                    ultimaLeituraCam = code;
-                    tempoUltimaLeitura = agora;
+                if (!code) return;
 
-                    if (contextoCameraAtual === "topo") {
-                        adicionarGuiaPendente(code, true);
-                    } else if (contextoCameraAtual) {
-                        const painel = document.getElementById(contextoCameraAtual);
-                        if (painel) adicionarGuiaNoPainelInline(painel, code, true);
-                    }
+                let encerrouLeitura = false;
+                if (contextoCameraAtual === "topo") {
+                    encerrouLeitura = adicionarGuiaPendente(code, true, true);
+                } else if (contextoCameraAtual) {
+                    const painel = document.getElementById(contextoCameraAtual);
+                    if (painel) encerrouLeitura = adicionarGuiaNoPainelInline(painel, code, true, true);
+                }
+
+                if (encerrouLeitura) {
+                    leituraProcessadaNestaSessao = true;
+                    pararCamera1D();
                 }
             });
         }
@@ -1764,6 +1789,7 @@
                 } catch (e) { }
                 cameraAtiva = false;
             }
+            leituraProcessadaNestaSessao = false;
             document.querySelectorAll(".camera-box").forEach(el => {
                 el.style.display = "none";
                 el.querySelectorAll("video, canvas").forEach(node => node.remove());
