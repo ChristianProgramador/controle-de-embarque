@@ -615,7 +615,7 @@
         <div class="secao-box">
             <div class="secao-titulo">🔫 Bipagem de Guias</div>
             <label>🔍 BIPAR ETIQUETA OU DIGITAR (12 CARACTERES: 957-XXXXXXXX)</label>
-            <input type="text" id="input-guia" class="input-bipagem" placeholder="957-XXXXXXXX" maxlength="12"
+            <input type="text" id="input-guia" class="input-bipagem" placeholder="957-XXXXXXXX" maxlength="17"
                 inputmode="numeric" autofocus>
 
             <div id="toast-msg" class="alerta-toast"></div>
@@ -970,8 +970,9 @@
             inputGuia.addEventListener("keydown", (e) => {
                 if (e.key === "Enter") {
                     e.preventDefault();
-                    const valorParaProcessar = bufferLeitor.length > 12 ? bufferLeitor : inputGuia.value;
-                    adicionarGuiaPendente(valorParaProcessar);
+                    const ehBipagem = bufferLeitor.length > 12;
+                    const valorParaProcessar = ehBipagem ? bufferLeitor : inputGuia.value;
+                    adicionarGuiaPendente(valorParaProcessar, ehBipagem);
                     inputGuia.value = "";
                     bufferLeitor = "";
                 }
@@ -1086,17 +1087,32 @@
             ).join("");
         }
 
-        function extrairGuiaBase(raw) {
+        function formatarGuiaComSufixo(raw, permitirSufixo = false) {
             const texto = String(raw).trim().toUpperCase();
-            const matchHifen = texto.match(/957[-\s]?(\d{8})/);
+            const matchHifen = texto.match(/957[-\s]?(\d{8})(?:[-\s]?(\d{1,6}))?/);
             if (matchHifen) {
-                return `957-${matchHifen[1]}`;
+                const raiz = `957-${matchHifen[1]}`;
+                const sufixo = matchHifen[2] ? `-${matchHifen[2]}` : "";
+                return {
+                    raiz,
+                    exibicao: permitirSufixo ? `${raiz}${sufixo}` : raiz
+                };
             }
             const apenasNumeros = texto.replace(/\D/g, "");
             if (apenasNumeros.length >= 11 && apenasNumeros.startsWith("957")) {
-                return `${apenasNumeros.slice(0, 3)}-${apenasNumeros.slice(3, 11)}`;
+                const raiz = `${apenasNumeros.slice(0, 3)}-${apenasNumeros.slice(3, 11)}`;
+                const resto = apenasNumeros.slice(11, 17);
+                return {
+                    raiz,
+                    exibicao: (permitirSufixo && resto) ? `${raiz}-${resto}` : raiz
+                };
             }
             return null;
+        }
+
+        function obterRaiz12(awb) {
+            const parsed = formatarGuiaComSufixo(awb, true);
+            return parsed ? parsed.raiz : String(awb).slice(0, 12);
         }
 
         function normalizarGuiaItem(g) {
@@ -1106,36 +1122,41 @@
             return { awb: g.awb, conferida: Boolean(g.conferida) };
         }
 
-        function guiaJaExisteNoVoo(voo, data, awb, ignorarId = null) {
+        function guiaJaExisteNoVoo(voo, data, raiz12, ignorarId = null) {
             return registrosEmbarque.some(reg =>
                 reg.id !== ignorarId &&
                 reg.voo === voo &&
                 reg.data === data &&
-                (reg.guias || []).some(g => normalizarGuiaItem(g).awb === awb)
+                (reg.guias || []).some(g => obterRaiz12(normalizarGuiaItem(g).awb) === raiz12)
             );
         }
 
-        function adicionarGuiaPendente(codigoBruto) {
-            const awb = extrairGuiaBase(codigoBruto);
-            if (!awb || !/^957-\d{8}$/.test(awb)) {
+        function adicionarGuiaPendente(codigoBruto, permitirSufixo = false) {
+            const parsed = formatarGuiaComSufixo(codigoBruto, permitirSufixo);
+            const padraoValido = permitirSufixo ? /^957-\d{8}(?:-\d{1,6})?$/ : /^957-\d{8}$/;
+
+            if (!parsed || !padraoValido.test(parsed.exibicao)) {
                 feedbackErro();
-                mostrarToast("⚠️ Guia incompleta ou inválida! Use 957-XXXXXXXX (12 caracteres).", "#f8d7da", "#721c24");
+                const msgErro = permitirSufixo
+                    ? "⚠️ Guia inválida! Formato esperado: 957-XXXXXXXX-0001."
+                    : "⚠️ Guia incompleta ou inválida! Digite 12 caracteres (957-XXXXXXXX).";
+                mostrarToast(msgErro, "#f8d7da", "#721c24");
                 return;
             }
 
             const vooAtual = obterVooSelecionado();
             const dataSeguinte = document.getElementById("campo-data-seguinte").value;
-            const jaNaFilaAtual = guiasPendentes.some(g => normalizarGuiaItem(g).awb === awb);
+            const jaNaFilaAtual = guiasPendentes.some(g => obterRaiz12(normalizarGuiaItem(g).awb) === parsed.raiz);
 
-            if (jaNaFilaAtual || guiaJaExisteNoVoo(vooAtual, dataSeguinte, awb, idEmEdicao)) {
+            if (jaNaFilaAtual || guiaJaExisteNoVoo(vooAtual, dataSeguinte, parsed.raiz, idEmEdicao)) {
                 feedbackErro();
-                mostrarToast(`🚫 BLOQUEADO! Já existe a guia ${awb} bipada neste voo!`, "#f8d7da", "#721c24");
+                mostrarToast(`🚫 BLOQUEADO! A guia ${parsed.raiz} já foi bipada neste voo!`, "#f8d7da", "#721c24");
                 return;
             }
 
-            guiasPendentes.push({ awb, conferida: false });
+            guiasPendentes.push({ awb: parsed.exibicao, conferida: false });
             feedbackSucesso();
-            mostrarToast(`✅ Guia ${awb} adicionada!`, "#d4edda", "#155724");
+            mostrarToast(`✅ Guia ${parsed.exibicao} adicionada!`, "#d4edda", "#155724");
             renderizarGuiasPendentes();
         }
 
@@ -1417,8 +1438,8 @@
                             </div>
 
                             <div style="margin-bottom:10px;">
-                                <label>🔫 Bipar ou Digitar Guia (12 caracteres: 957-XXXXXXXX):</label>
-                                <input type="text" class="input-bipagem inline-guia" placeholder="957-XXXXXXXX" maxlength="12" inputmode="numeric"
+                                <label>🔫 Bipar Etiqueta ou Digitar (12 Caracteres: 957-XXXXXXXX):</label>
+                                <input type="text" class="input-bipagem inline-guia" placeholder="957-XXXXXXXX" maxlength="17" inputmode="numeric"
                                     oninput="handleInputInlineGuia(this)" onkeydown="handleKeyInlineGuia(event, this)">
 
                                 <button type="button" class="btn btn-camera btn-abrir-cam-inline" onclick="iniciarCamera1D('${camId}', '${formId}')">📷 Escanear / Bipar pela Câmera</button>
@@ -1550,11 +1571,16 @@
             inputEl.value = nums.length > 3 ? `${nums.slice(0, 3)}-${nums.slice(3)}` : nums;
         }
 
-        function adicionarGuiaNoPainelInline(painel, codigoBruto) {
-            const awb = extrairGuiaBase(codigoBruto);
-            if (!awb || !/^957-\d{8}$/.test(awb)) {
+        function adicionarGuiaNoPainelInline(painel, codigoBruto, permitirSufixo = false) {
+            const parsed = formatarGuiaComSufixo(codigoBruto, permitirSufixo);
+            const padraoValido = permitirSufixo ? /^957-\d{8}(?:-\d{1,6})?$/ : /^957-\d{8}$/;
+
+            if (!parsed || !padraoValido.test(parsed.exibicao)) {
                 feedbackErro();
-                mostrarToast("⚠️ Guia incompleta ou inválida! Use 957-XXXXXXXX (12 caracteres).", "#f8d7da", "#721c24");
+                const msgErro = permitirSufixo
+                    ? "⚠️ Guia inválida! Formato esperado: 957-XXXXXXXX-0001."
+                    : "⚠️ Guia incompleta ou inválida! Digite 12 caracteres (957-XXXXXXXX).";
+                mostrarToast(msgErro, "#f8d7da", "#721c24");
                 return;
             }
 
@@ -1563,24 +1589,24 @@
             const boxTags = painel.querySelector(".inline-tags-guias");
             const atuais = JSON.parse(boxTags.dataset.guias || "[]").map(normalizarGuiaItem);
 
-            const jaNaFila = atuais.some(g => g.awb === awb);
-            if (jaNaFila || guiaJaExisteNoVoo(voo, data, awb)) {
+            const jaNaFila = atuais.some(g => obterRaiz12(g.awb) === parsed.raiz);
+            if (jaNaFila || guiaJaExisteNoVoo(voo, data, parsed.raiz)) {
                 feedbackErro();
-                mostrarToast(`🚫 BLOQUEADO! Já existe a guia ${awb} neste voo!`, "#f8d7da", "#721c24");
+                mostrarToast(`🚫 BLOQUEADO! A guia ${parsed.raiz} já foi bipada neste voo!`, "#f8d7da", "#721c24");
                 return;
             }
 
-            atuais.push({ awb, conferida: false });
+            atuais.push({ awb: parsed.exibicao, conferida: false });
             renderizarTagsInline(painel, atuais);
             feedbackSucesso();
-            mostrarToast(`✅ Guia ${awb} adicionada ao barrow!`, "#d4edda", "#155724");
+            mostrarToast(`✅ Guia ${parsed.exibicao} adicionada ao barrow!`, "#d4edda", "#155724");
         }
 
         function handleKeyInlineGuia(e, inputEl) {
             if (e.key === "Enter") {
                 e.preventDefault();
                 const painel = inputEl.closest(".painel-add-barrow-inline");
-                adicionarGuiaNoPainelInline(painel, inputEl.value);
+                adicionarGuiaNoPainelInline(painel, inputEl.value, false);
                 inputEl.value = "";
             }
         }
@@ -1713,10 +1739,10 @@
                     tempoUltimaLeitura = agora;
 
                     if (contextoCameraAtual === "topo") {
-                        adicionarGuiaPendente(code);
+                        adicionarGuiaPendente(code, true);
                     } else if (contextoCameraAtual) {
                         const painel = document.getElementById(contextoCameraAtual);
-                        if (painel) adicionarGuiaNoPainelInline(painel, code);
+                        if (painel) adicionarGuiaNoPainelInline(painel, code, true);
                     }
                 }
             });
