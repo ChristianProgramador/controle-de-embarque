@@ -8,7 +8,6 @@
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
     <style>
@@ -118,15 +117,10 @@
             border-color: #1a73e8;
         }
 
-        input[readonly] {
-            background: #e9ecef;
-            font-weight: bold;
-            color: #1a73e8;
-        }
-
-        .linha-carreta {
+        .linha-acao-input {
             display: flex;
             gap: 6px;
+            align-items: stretch;
         }
 
         .btn-mini {
@@ -139,6 +133,32 @@
             cursor: pointer;
             white-space: nowrap;
             font-size: 14px;
+            min-height: 44px;
+        }
+
+        .btn-mini-verde {
+            background: #16a34a;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 0 14px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 14px;
+            min-height: 44px;
+        }
+
+        .btn-mini-neutro {
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 0 12px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 13px;
             min-height: 44px;
         }
 
@@ -188,7 +208,6 @@
             cursor: pointer;
         }
 
-        .tag-carreta,
         .tag-guia-chip {
             display: inline-flex;
             align-items: center;
@@ -200,10 +219,6 @@
             font-size: 13px;
             font-weight: bold;
             margin: 6px 6px 0 0;
-        }
-
-        .tag-carreta {
-            border: 1px solid #bfdbfe;
         }
 
         .input-bipagem {
@@ -240,11 +255,6 @@
 
         .btn-camera {
             background: #1a73e8;
-            color: #fff;
-        }
-
-        .btn-ocr {
-            background: #0f766e;
             color: #fff;
         }
 
@@ -320,7 +330,7 @@
             cursor: pointer;
         }
 
-        /* Overlay de câmera em tela cheia */
+        /* Overlay de câmera em tela cheia com linha guia central */
         .overlay-camera-fullscreen {
             display: none;
             position: fixed;
@@ -376,22 +386,27 @@
             justify-content: center;
         }
 
-        #leitor-html5-qrcode,
-        #video-foto-ocr {
+        #leitor-html5-qrcode {
             width: 100% !important;
             height: 100% !important;
-            object-fit: cover !important;
             border: none !important;
         }
 
-        .mira-foto-numero {
+        #leitor-html5-qrcode video {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+        }
+
+        .linha-mira-laser {
             position: absolute;
-            width: 92%;
-            height: 24%;
-            max-height: 150px;
-            border: 3px solid #22c55e;
-            border-radius: 10px;
-            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+            left: 5%;
+            right: 5%;
+            top: 50%;
+            height: 3px;
+            background: #ef4444;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.95);
+            transform: translateY(-50%);
             pointer-events: none;
             z-index: 10001;
         }
@@ -402,51 +417,10 @@
             flex-shrink: 0;
             background: rgba(15, 23, 42, 0.96);
             color: #f8fafc;
-            padding: 12px 14px 16px 14px;
+            padding: 12px 14px;
             text-align: center;
             font-size: 13px;
             font-weight: bold;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .btn-capturar-foto-agora {
-            background: #16a34a;
-            color: #ffffff;
-            border: none;
-            border-radius: 10px;
-            padding: 13px 16px;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-            width: 100%;
-            min-height: 48px;
-        }
-
-        /* Modal OCR */
-        .modal-ocr {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.72);
-            z-index: 10010;
-            align-items: center;
-            justify-content: center;
-            padding: 14px;
-        }
-
-        .modal-ocr.ativo {
-            display: flex;
-        }
-
-        .modal-ocr-box {
-            width: 100%;
-            max-width: 440px;
-            background: #ffffff;
-            border-radius: 14px;
-            padding: 16px;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
         }
 
         .alerta-toast {
@@ -457,6 +431,13 @@
             margin-top: 10px;
             display: none;
             text-align: center;
+        }
+
+        .status-sessao-box {
+            font-size: 12px;
+            font-weight: bold;
+            color: #475569;
+            margin-top: 4px;
         }
 
         .secao-voos-salvos {
@@ -734,49 +715,17 @@
 </head>
 
 <body>
-    <canvas id="canvas-captura-ocr" style="display:none;"></canvas>
-
-    <div id="modal-ocr" class="modal-ocr">
-        <div class="modal-ocr-box">
-            <div style="font-size:15px; font-weight:bold; color:#0f766e; margin-bottom:8px;">
-                📸 Conferir Número Lido (Topo da Etiqueta)
-            </div>
-            <div id="status-ocr-processo" style="font-size:12px; color:#475569; margin-bottom:8px;">
-                Lendo número na foto...
-            </div>
-            <label for="campo-resultado-ocr">Número detectado (edite se precisar):</label>
-            <input type="text" id="campo-resultado-ocr" class="input-bipagem" placeholder="Ex: 957-38557245 1/2">
-            <div id="aviso-duplicata-ocr"
-                style="display:none; margin-top:8px; padding:8px 10px; border-radius:8px; background:#fee2e2; color:#991b1b; font-size:12px; font-weight:bold;">
-            </div>
-            <div style="display:flex; gap:8px; margin-top:12px;">
-                <button type="button" class="btn btn-add-pallet" style="margin-top:0; flex:2;"
-                    onclick="confirmarResultadoOcr()">
-                    ✅ Confirmar Número
-                </button>
-                <button type="button" class="btn-acao-limpa" style="flex:1;" onclick="fecharModalOcr()">
-                    Cancelar
-                </button>
-            </div>
-        </div>
-    </div>
-
     <div id="overlay-camera-fullscreen" class="overlay-camera-fullscreen">
         <div class="camera-fullscreen-topo">
-            <span id="titulo-overlay-camera">📷 Formato 957-XXXXXXXX-XXXX (2 leituras iguais)</span>
+            <span>📷 Alinhe o código na linha vermelha (2 leituras iguais)</span>
             <button type="button" class="btn-fechar-fullscreen" onclick="pararCamera1D()">⏹️ Fechar</button>
         </div>
         <div class="camera-fullscreen-viewport">
             <div id="leitor-html5-qrcode"></div>
-            <video id="video-foto-ocr" autoplay playsinline muted style="display:none;"></video>
-            <div id="mira-foto-numero" class="mira-foto-numero" style="display:none;"></div>
+            <div class="linha-mira-laser"></div>
         </div>
         <div id="status-camera-leitura" class="camera-fullscreen-rodape">
-            <span id="texto-status-camera">Aponte para o código de barras (aguardando 1ª leitura)</span>
-            <button type="button" id="btn-capturar-foto-agora" class="btn-capturar-foto-agora" style="display:none;"
-                onclick="capturarFotoAoVivoOcr()">
-                📸 Tirar Foto Agora
-            </button>
+            Aponte para o código de barras (aguardando 1ª leitura)
         </div>
     </div>
 
@@ -792,6 +741,20 @@
         </div>
 
         <div class="secao-box">
+            <div class="secao-titulo">🔑 Sessão Compartilhada (Celular ↔ PC)</div>
+            <label for="campo-codigo-sessao">CÓDIGO DA SESSÃO / EMBARQUE (USE O MESMO NO CELULAR E NO PC)</label>
+            <div class="linha-acao-input">
+                <input type="text" id="campo-codigo-sessao" placeholder="Ex: EMB-0912-LA3407"
+                    onchange="aoAlterarCodigoSessao()">
+                <button type="button" class="btn-mini" onclick="puxarSessaoDaNuvem()">🔄 Puxar</button>
+                <button type="button" class="btn-mini-neutro" onclick="gerarNovoCodigoSessao()">✨ Novo</button>
+            </div>
+            <div id="status-sessao-nuvem" class="status-sessao-box">
+                Mesmo código sincroniza os lançamentos entre celular e PC.
+            </div>
+        </div>
+
+        <div class="secao-box">
             <div class="secao-titulo">✈️ Dados do Voo e Conferência</div>
             <div class="grid-2">
                 <div>
@@ -800,30 +763,30 @@
                         <option value="LA 3407 (BSB)">LA 3407 (BSB)</option>
                         <option value="LA 3177 (CGH)">LA 3177 (CGH)</option>
                         <option value="LA 3119 (GRU)">LA 3119 (GRU)</option>
+                        <option value="LA 3887 (GRU)">LA 3887 (GRU)</option>
+                        <option value="LA 3117 (GRU)">LA 3117 (GRU)</option>
+                        <option value="LA 3408 (BSB)">LA 3408 (BSB)</option>
                         <option value="CUSTOM">➕ Adicionar voo diferente...</option>
                     </select>
                     <input type="text" id="campo-voo-custom" placeholder="Digite o voo (ex: LA 3807 BSB)"
                         style="display:none; margin-top:8px;">
                 </div>
                 <div>
-                    <label>📅 DATA</label>
-                    <input type="text" id="campo-data-seguinte" readonly>
+                    <label for="campo-data-seguinte">📅 DATA (PADRÃO DIA SEGUINTE — TOQUE PARA ABRIR)</label>
+                    <input type="date" id="campo-data-seguinte" onclick="abrirSeletorData(this)"
+                        onfocus="abrirSeletorData(this)">
                 </div>
             </div>
 
             <div class="grid-2">
                 <div>
-                    <label>🚛 NÚMERO DA CARRETA</label>
-                    <div class="linha-carreta">
-                        <input type="text" id="campo-carreta" list="historico-carretas"
-                            placeholder="Digite ou selecione...">
-                        <button type="button" class="btn-mini" onclick="adicionarCarretaLista()">➕ Add</button>
-                    </div>
+                    <label for="campo-carreta">🚛 NÚMERO DA CARRETA</label>
+                    <input type="text" id="campo-carreta" list="historico-carretas"
+                        placeholder="Digite ou selecione (salva ao salvar o voo)">
                     <datalist id="historico-carretas"></datalist>
-                    <div id="lista-carretas-atual"></div>
                 </div>
                 <div>
-                    <label>👤 VERIFICADO POR</label>
+                    <label for="campo-verificado-por">👤 VERIFICADO POR</label>
                     <input type="text" id="campo-verificado-por" list="historico-conferentes"
                         placeholder="Digite ou selecione o nome...">
                     <datalist id="historico-conferentes"></datalist>
@@ -832,31 +795,8 @@
         </div>
 
         <div class="secao-box">
-            <div class="secao-titulo">Bipagem de Guias</div>
-            <label>BIPAR ETIQUETA, TIRAR FOTO DO NÚMERO OU DIGITAR</label>
-            <input type="text" id="input-guia" class="input-bipagem" placeholder="957-38557245-0001" maxlength="25"
-                inputmode="numeric" autofocus>
-
-            <div id="toast-msg" class="alerta-toast"></div>
-
-            <div class="grid-2" style="margin-bottom:0;">
-                <button type="button" class="btn btn-camera" id="btn-abrir-cam-topo" onclick="iniciarCamera1D('topo')">
-                    📷 Escanear Código
-                </button>
-                <button type="button" class="btn btn-ocr" onclick="abrirCameraFotoOcr('topo')">
-                    📸 Abrir Câmera (Foto)
-                </button>
-            </div>
-
-            <div style="margin-top: 10px; font-size: 13px; font-weight: bold; color: #1a73e8;">
-                Guias vinculadas a este lançamento: <span id="qtd-guias-atual">0</span>
-            </div>
-            <div id="tags-guias-atual" style="margin-top: 4px; font-size: 12px; color: #333;"></div>
-        </div>
-
-        <div class="secao-box">
             <div class="secao-titulo">
-                <span>Barrow e Peso do Pallet</span>
+                <span>1. Barrow e Peso do Pallet</span>
                 <button type="button" class="btn-add-pallet-linha" onclick="adicionarLinhaPalletFormulario()">
                     ➕ Adicionar Pallet
                 </button>
@@ -876,12 +816,33 @@
             <div id="lista-pallets-formulario"></div>
 
             <div
-                style="font-size: 13px; font-weight: bold; color: #166534; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px;">
+                style="font-size: 13px; font-weight: bold; color: #166534; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 10px 12px; border-radius: 8px;">
                 Peso Final Considerado no Voo: <span id="preview-peso-liquido">0.0 kg</span>
             </div>
+        </div>
 
-            <button type="button" class="btn btn-add-pallet" id="btn-salvar-lancamento"
-                onclick="salvarRegistroPallet()">
+        <div class="secao-box">
+            <div class="secao-titulo">2. Bipagem de Guias</div>
+            <label>BIPAR ETIQUETA OU DIGITAR E TOCAR EM ADICIONAR (ENTER)</label>
+            <div class="linha-acao-input">
+                <input type="text" id="input-guia" class="input-bipagem" placeholder="957-38557245-0001" maxlength="25"
+                    inputmode="numeric">
+                <button type="button" class="btn-mini-verde" onclick="confirmarGuiaInputPrincipal()">⏎ Add</button>
+            </div>
+
+            <div id="toast-msg" class="alerta-toast"></div>
+
+            <button type="button" class="btn btn-camera" id="btn-abrir-cam-topo" onclick="iniciarCamera1D('topo')">
+                📷 Escanear Código de Barras
+            </button>
+
+            <div style="margin-top: 10px; font-size: 13px; font-weight: bold; color: #1a73e8;">
+                Guias vinculadas a este lançamento: <span id="qtd-guias-atual">0</span>
+            </div>
+            <div id="tags-guias-atual" style="margin-top: 4px; font-size: 12px; color: #333;"></div>
+
+            <button type="button" class="btn btn-add-pallet" id="btn-salvar-lancamento" onclick="salvarRegistroPallet()"
+                style="margin-top: 14px;">
                 💾 Salvar Lançamento no Voo
             </button>
         </div>
@@ -902,7 +863,8 @@
                 <div class="grid-relatorio-acao">
                     <div>
                         <label for="filtro-data-relatorio">📄 Data do Relatório (Selecionar dia)</label>
-                        <input type="date" id="filtro-data-relatorio">
+                        <input type="date" id="filtro-data-relatorio" onclick="abrirSeletorData(this)"
+                            onfocus="abrirSeletorData(this)">
                     </div>
                     <button type="button" class="btn btn-baixar-relatorio" onclick="baixarRelatorioPdfPorData()">
                         📄 Baixar Relatório PDF
@@ -920,13 +882,21 @@
 
     <script>
         const CHAVE_STORAGE_EMBARQUE = "croamis_embarque_bipagem_v4";
+        const CHAVE_SESSAO_ATUAL = "croamis_sessao_atual_v1";
         const CHAVE_HIST_CARRETAS = "croamis_hist_carretas_v1";
         const CHAVE_HIST_CONFERENTES = "croamis_hist_conferentes_v1";
         const LISTA_BARROWS = ["BARROW 1", "BARROW 2", "BARROW 3", "BARROW 4", "BLK"];
+        const VOOS_FIXOS = [
+            "LA 3407 (BSB)",
+            "LA 3177 (CGH)",
+            "LA 3119 (GRU)",
+            "LA 3887 (GRU)",
+            "LA 3117 (GRU)",
+            "LA 3408 (BSB)"
+        ];
 
         let registrosEmbarque = [];
         let guiasPendentes = [];
-        let carretasAtuais = [];
         let palletsFormulario = [];
         let idEmEdicao = null;
         const barrowsAbertosIds = new Set();
@@ -940,209 +910,133 @@
         let ultimaLeituraCandidata = "";
         let contagemLeituraCandidata = 0;
 
-        let contextoOcrAtual = null;
-        let streamFotoOcr = null;
-        let modoCameraFotoAtivo = false;
+        let bufferLeitorInput = "";
+        let ultimoTempoTeclaInput = 0;
+        let audioCtxEmbarque = null;
 
         const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycby-1My3lvAoLpuCgO_FljOBSHo9SRaM69-m-DXXrC6OW9PL23mKXVDZlpGFzmFMBfzY/exec";
 
-        function definirTextoStatusCamera(texto) {
-            const spanTexto = document.getElementById("texto-status-camera");
-            if (spanTexto) {
-                spanTexto.innerText = texto;
+        function centralizarElemento(el) {
+            if (!el) return;
+            requestAnimationFrame(() => {
+                try {
+                    el.scrollIntoView({ behavior: "smooth", block: "center" });
+                } catch (e) { }
+            });
+        }
+
+        document.addEventListener("click", (e) => {
+            const alvoClicavel = e.target.closest("button, .cabecalho-barrow-sanfona");
+            if (!alvoClicavel) return;
+            if (alvoClicavel.closest(".overlay-camera-fullscreen")) return;
+            setTimeout(() => centralizarElemento(alvoClicavel), 60);
+        });
+
+        function abrirSeletorData(inputEl) {
+            if (!inputEl) return;
+            try {
+                if (typeof inputEl.showPicker === "function") {
+                    inputEl.showPicker();
+                }
+            } catch (e) { }
+        }
+
+        function obterCodigoSessao() {
+            const input = document.getElementById("campo-codigo-sessao");
+            let val = (input?.value || "").trim().toUpperCase();
+            if (!val) {
+                val = localStorage.getItem(CHAVE_SESSAO_ATUAL) || gerarCodigoSessaoPadrao();
+                if (input) input.value = val;
             }
+            localStorage.setItem(CHAVE_SESSAO_ATUAL, val);
+            return val;
         }
 
-        function normalizarNumeracaoExata(texto) {
-            return String(texto || "").trim().toUpperCase().replace(/\s+/g, " ");
+        function gerarCodigoSessaoPadrao() {
+            const agora = new Date();
+            const dd = String(agora.getDate()).padStart(2, "0");
+            const mm = String(agora.getMonth() + 1).padStart(2, "0");
+            const hh = String(agora.getHours()).padStart(2, "0");
+            const min = String(agora.getMinutes()).padStart(2, "0");
+            return `EMB-${dd}${mm}-${hh}${min}`;
         }
 
-        function verificarNumeracaoJaExiste(valorExato, vooAlvo = null, dataAlvo = null, ignorarId = null) {
-            const alvo = normalizarNumeracaoExata(valorExato);
-            if (!alvo) return false;
-
-            const naFilaTopo = guiasPendentes.some(g => normalizarNumeracaoExata(normalizarGuiaItem(g).awb) === alvo);
-            if (naFilaTopo && contextoOcrAtual === "topo") return true;
-
-            const voo = vooAlvo || obterVooSelecionado();
-            const data = dataAlvo || document.getElementById("campo-data-seguinte").value;
-
-            return registrosEmbarque.some(reg =>
-                reg.id !== ignorarId &&
-                reg.voo === voo &&
-                reg.data === data &&
-                (reg.guias || []).some(g => normalizarNumeracaoExata(normalizarGuiaItem(g).awb) === alvo)
-            );
+        function gerarNovoCodigoSessao() {
+            const novo = gerarCodigoSessaoPadrao() + "-" + Math.floor(10 + Math.random() * 89);
+            const input = document.getElementById("campo-codigo-sessao");
+            if (input) input.value = novo;
+            localStorage.setItem(CHAVE_SESSAO_ATUAL, novo);
+            document.getElementById("status-sessao-nuvem").innerText = `Novo código ativo: ${novo}`;
         }
 
-        function fecharModalOcr() {
-            const modal = document.getElementById("modal-ocr");
-            if (modal) modal.classList.remove("ativo");
-            contextoOcrAtual = null;
+        function aoAlterarCodigoSessao() {
+            const codigo = obterCodigoSessao();
+            document.getElementById("status-sessao-nuvem").innerText = `Sessão ativa: ${codigo} (toque em Puxar se já houver dados no PC/celular)`;
         }
 
-        function extrairTextoNumeroEtiqueta(textoBruto) {
-            const limpo = String(textoBruto || "").toUpperCase();
-            const matchGuiaComVolume = limpo.match(/957[-\s]?\d{8}(?:[-\s]?\d{1,6})?(?:\s+\d+\/\d+)?/);
-            if (matchGuiaComVolume) {
-                return normalizarNumeracaoExata(matchGuiaComVolume[0]);
-            }
-            const linhas = limpo.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-            const linhaComNumeros = linhas.find(l => /\d{6,}/.test(l));
-            return normalizarNumeracaoExata(linhaComNumeros || limpo);
-        }
-
-        async function abrirCameraFotoOcr(contexto) {
-            await pararCamera1D();
-            contextoOcrAtual = contexto;
-
-            const overlay = document.getElementById("overlay-camera-fullscreen");
-            const tituloEl = document.getElementById("titulo-overlay-camera");
-            const leitorQrEl = document.getElementById("leitor-html5-qrcode");
-            const videoEl = document.getElementById("video-foto-ocr");
-            const miraEl = document.getElementById("mira-foto-numero");
-            const btnCapturar = document.getElementById("btn-capturar-foto-agora");
-
-            if (!overlay || !videoEl) return;
-
-            overlay.classList.add("ativa");
-            if (tituloEl) tituloEl.innerText = "📸 Alinhe o número em negrito na mira";
-            if (leitorQrEl) leitorQrEl.style.display = "none";
-            videoEl.style.display = "block";
-            if (miraEl) miraEl.style.display = "block";
-            if (btnCapturar) btnCapturar.style.display = "block";
-            definirTextoStatusCamera("Abrindo câmera traseira para foto...");
+        async function sincronizarSessaoNaNuvem() {
+            const codigo = obterCodigoSessao();
+            const statusEl = document.getElementById("status-sessao-nuvem");
+            if (!URL_APPS_SCRIPT || URL_APPS_SCRIPT.startsWith("COLE_")) return;
 
             try {
-                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    throw new Error("Câmera ao vivo não suportada neste navegador.");
-                }
-                streamFotoOcr = await navigator.mediaDevices.getUserMedia({
-                    video: {
-                        facingMode: { ideal: "environment" },
-                        width: { ideal: 1920 },
-                        height: { ideal: 1080 }
-                    },
-                    audio: false
+                await fetch(URL_APPS_SCRIPT, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        acao: "SALVAR_SESSAO",
+                        sessaoId: codigo,
+                        atualizadoEm: new Date().toISOString(),
+                        registros: registrosEmbarque
+                    })
                 });
-                videoEl.srcObject = streamFotoOcr;
-                await videoEl.play();
-                modoCameraFotoAtivo = true;
-                definirTextoStatusCamera("Enquadre o número na faixa verde e toque em Tirar Foto Agora");
-            } catch (err) {
-                alert("Erro ao abrir câmera ao vivo: " + err.message);
-                await pararCamera1D();
-            }
-        }
-
-        async function capturarFotoAoVivoOcr() {
-            const videoEl = document.getElementById("video-foto-ocr");
-            const canvas = document.getElementById("canvas-captura-ocr");
-            if (!videoEl || !canvas || !streamFotoOcr) return;
-
-            const vw = videoEl.videoWidth || 1280;
-            const vh = videoEl.videoHeight || 720;
-
-            const cropW = Math.floor(vw * 0.92);
-            const cropH = Math.floor(vh * 0.28);
-            const cropX = Math.floor((vw - cropW) / 2);
-            const cropY = Math.floor((vh - cropH) / 2);
-
-            canvas.width = cropW;
-            canvas.height = cropH;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(videoEl, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
-
-            const imagemRecortada = canvas.toDataURL("image/png");
-            const contextoSalvo = contextoOcrAtual;
-            await pararCamera1D();
-            contextoOcrAtual = contextoSalvo;
-
-            const modal = document.getElementById("modal-ocr");
-            const statusEl = document.getElementById("status-ocr-processo");
-            const campoRes = document.getElementById("campo-resultado-ocr");
-            const avisoDup = document.getElementById("aviso-duplicata-ocr");
-
-            if (modal) modal.classList.add("ativo");
-            if (statusEl) statusEl.innerText = "Reconhecendo número na foto capturada...";
-            if (campoRes) campoRes.value = "";
-            if (avisoDup) avisoDup.style.display = "none";
-
-            try {
-                if (!window.Tesseract) {
-                    throw new Error("Biblioteca OCR não carregada.");
-                }
-                const { data } = await window.Tesseract.recognize(imagemRecortada, "eng");
-                const detectado = extrairTextoNumeroEtiqueta(data?.text || "");
-                if (campoRes) campoRes.value = detectado;
+                const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
                 if (statusEl) {
-                    statusEl.innerText = detectado
-                        ? "Confira o número antes de confirmar:"
-                        : "Não foi possível ler claramente. Digite ou ajuste abaixo:";
+                    statusEl.innerText = `Sessão ${codigo} sincronizada às ${hora} (${registrosEmbarque.length} lançamentos).`;
                 }
-
-                let vooCtx = null;
-                let dataCtx = null;
-                if (contextoOcrAtual && contextoOcrAtual !== "topo") {
-                    const painel = document.getElementById(contextoOcrAtual);
-                    if (painel) {
-                        vooCtx = painel.dataset.voo;
-                        dataCtx = painel.dataset.data;
-                    }
+            } catch (e) {
+                if (statusEl) {
+                    statusEl.innerText = `Sessão ${codigo} salva localmente (sem sincronização remota agora).`;
                 }
-
-                if (detectado && verificarNumeracaoJaExiste(detectado, vooCtx, dataCtx, idEmEdicao)) {
-                    feedbackErro();
-                    if (avisoDup) {
-                        avisoDup.style.display = "block";
-                        avisoDup.innerText = `⚠️ ATENÇÃO: A numeração "${detectado}" já foi bipada/lançada!`;
-                    }
-                }
-            } catch (err) {
-                if (statusEl) statusEl.innerText = "Erro no OCR: " + err.message;
-                feedbackErro();
             }
         }
 
-        function confirmarResultadoOcr() {
-            const campoRes = document.getElementById("campo-resultado-ocr");
-            const valor = normalizarNumeracaoExata(campoRes ? campoRes.value : "");
-            if (!valor) {
-                alert("⚠️ Informe ou confira a numeração antes de confirmar.");
+        async function puxarSessaoDaNuvem() {
+            const codigo = obterCodigoSessao();
+            const statusEl = document.getElementById("status-sessao-nuvem");
+            if (!URL_APPS_SCRIPT || URL_APPS_SCRIPT.startsWith("COLE_")) {
+                alert("⚠️ Configure a URL do Apps Script para sincronizar entre celular e PC.");
                 return;
             }
 
-            if (contextoOcrAtual === "topo") {
-                const jaExiste = verificarNumeracaoJaExiste(valor, null, null, idEmEdicao);
-                if (jaExiste) {
-                    feedbackErro();
-                    mostrarToast(`⚠️ A numeração "${valor}" já foi bipada!`, "#fff3cd", "#664d03");
-                } else {
-                    guiasPendentes.push({ awb: valor, conferida: false });
+            if (statusEl) statusEl.innerText = `Buscando sessão ${codigo}...`;
+
+            try {
+                const url = `${URL_APPS_SCRIPT}?acao=BUSCAR_SESSAO&sessaoId=${encodeURIComponent(codigo)}&_=${Date.now()}`;
+                const resp = await fetch(url, { method: "GET" });
+                const dados = await resp.json();
+
+                if (dados && Array.isArray(dados.registros)) {
+                    registrosEmbarque = dados.registros.map(sincronizarTotaisRegistro);
+                    localStorage.setItem(CHAVE_STORAGE_EMBARQUE, JSON.stringify(registrosEmbarque));
+                    renderizarBlocosPorVoo();
+                    sincronizarDataRelatorioPadrao();
                     feedbackSucesso();
-                    mostrarToast(`✅ Numeração "${valor}" adicionada!`, "#d4edda", "#155724");
-                    renderizarGuiasPendentes();
-                }
-            } else if (contextoOcrAtual) {
-                const painel = document.getElementById(contextoOcrAtual);
-                if (painel) {
-                    const boxTags = painel.querySelector(".inline-tags-guias");
-                    const atuais = JSON.parse(boxTags.dataset.guias || "[]").map(normalizarGuiaItem);
-                    const jaExiste = atuais.some(g => normalizarNumeracaoExata(g.awb) === valor) ||
-                        verificarNumeracaoJaExiste(valor, painel.dataset.voo, painel.dataset.data);
-                    if (jaExiste) {
-                        feedbackErro();
-                        mostrarToast(`⚠️ A numeração "${valor}" já foi bipada neste voo!`, "#fff3cd", "#664d03");
-                    } else {
-                        atuais.push({ awb: valor, conferida: false });
-                        renderizarTagsInline(painel, atuais);
-                        feedbackSucesso();
-                        mostrarToast(`✅ Numeração "${valor}" adicionada ao barrow!`, "#d4edda", "#155724");
+                    if (statusEl) {
+                        statusEl.innerText = `✅ Sessão ${codigo} carregada (${registrosEmbarque.length} lançamento(s)).`;
+                    }
+                } else {
+                    if (statusEl) {
+                        statusEl.innerText = `ℹ️ Nenhum lançamento remoto encontrado para a sessão ${codigo}.`;
                     }
                 }
+            } catch (err) {
+                feedbackErro();
+                if (statusEl) {
+                    statusEl.innerText = `⚠️ Não foi possível buscar a sessão ${codigo} automaticamente. Verifique se o doGet está publicado no Apps Script.`;
+                }
             }
-
-            fecharModalOcr();
         }
 
         function criarPalletObj(pesoInformado = "", tara = "", descricao = "") {
@@ -1228,6 +1122,8 @@
             palletsFormulario.push(novo);
             renderizarPalletsFormulario();
             atualizarPreviewLiquido();
+            const cards = document.querySelectorAll("#lista-pallets-formulario .card-pallet-item");
+            if (cards.length) centralizarElemento(cards[cards.length - 1]);
         }
 
         function removerLinhaPalletFormulario(uid) {
@@ -1312,6 +1208,9 @@
                 barrowsAbertosIds.add(id);
             }
             renderizarBlocosPorVoo();
+            if (novosPalletsSalvosIds.has(id)) {
+                centralizarElemento(document.getElementById(`novo-pallet-box-${id}`));
+            }
         }
 
         function confirmarNovoPalletNoRegistro(regId) {
@@ -1349,6 +1248,9 @@
                 barrowsAbertosIds.add(id);
             }
             renderizarBlocosPorVoo();
+            if (transferenciasAbertasIds.has(id)) {
+                centralizarElemento(document.getElementById(`transf-box-${id}`));
+            }
         }
 
         function aoMudarDestinoTransferencia(selectEl, regId) {
@@ -1431,6 +1333,7 @@
         async function enviarTudoParaPlanilha() {
             const statusEl = document.getElementById("status-envio-planilha");
             const btnEl = document.getElementById("btn-enviar-planilha");
+            const codigoSessao = obterCodigoSessao();
 
             if (!URL_APPS_SCRIPT || URL_APPS_SCRIPT.startsWith("COLE_")) {
                 alert("⚠️ Cole a URL do seu Google Apps Script na constante URL_APPS_SCRIPT antes de enviar!");
@@ -1454,6 +1357,7 @@
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
                     body: JSON.stringify({
                         acao: "ENVIAR_TUDO",
+                        sessaoId: codigoSessao,
                         registros: registrosEmbarque
                     })
                 });
@@ -1487,7 +1391,7 @@
 
         function sincronizarDataRelatorioPadrao() {
             const inputDataRel = document.getElementById("filtro-data-relatorio");
-            const dataPadraoBr = registrosEmbarque[0]?.data || document.getElementById("campo-data-seguinte").value;
+            const dataPadraoBr = registrosEmbarque[0]?.data || formatarInputDateParaBr(document.getElementById("campo-data-seguinte").value);
             const iso = formatarBrParaInputDate(dataPadraoBr);
             if (iso && !inputDataRel.value) {
                 inputDataRel.value = iso;
@@ -1503,7 +1407,7 @@
             const inputDataRel = document.getElementById("filtro-data-relatorio");
             const dataBrAlvo = inputDataRel.value
                 ? formatarInputDateParaBr(inputDataRel.value)
-                : (registrosEmbarque[0]?.data || document.getElementById("campo-data-seguinte").value);
+                : (registrosEmbarque[0]?.data || formatarInputDateParaBr(document.getElementById("campo-data-seguinte").value));
 
             const filtrados = registrosEmbarque.filter(r => r.data === dataBrAlvo);
             if (filtrados.length === 0) {
@@ -1644,7 +1548,13 @@
         }
 
         document.addEventListener("DOMContentLoaded", () => {
-            document.getElementById("campo-data-seguinte").value = obterDataDiaSeguinte();
+            const inputSessao = document.getElementById("campo-codigo-sessao");
+            if (inputSessao) {
+                inputSessao.value = localStorage.getItem(CHAVE_SESSAO_ATUAL) || gerarCodigoSessaoPadrao();
+                localStorage.setItem(CHAVE_SESSAO_ATUAL, inputSessao.value);
+            }
+
+            document.getElementById("campo-data-seguinte").value = obterDataDiaSeguinteIso();
             palletsFormulario = [criarPalletObj("", "", "")];
             carregarStorage();
             carregarHistoricos();
@@ -1653,18 +1563,25 @@
             sincronizarDataRelatorioPadrao();
 
             configurarInputGuiaPrincipal();
-            configurarInputCarretaPrincipal();
         });
+
+        function confirmarGuiaInputPrincipal() {
+            const inputGuia = document.getElementById("input-guia");
+            if (!inputGuia) return;
+            const ehBipagem = bufferLeitorInput.length > 12;
+            const valorParaProcessar = ehBipagem ? bufferLeitorInput : inputGuia.value;
+            adicionarGuiaPendente(valorParaProcessar, ehBipagem, false);
+            inputGuia.value = "";
+            bufferLeitorInput = "";
+        }
 
         function configurarInputGuiaPrincipal() {
             const inputGuia = document.getElementById("input-guia");
-            let ultimoTempoTecla = 0;
-            let bufferLeitor = "";
 
             inputGuia.addEventListener("input", (e) => {
                 const agora = Date.now();
-                const intervalo = agora - ultimoTempoTecla;
-                ultimoTempoTecla = agora;
+                const intervalo = agora - ultimoTempoTeclaInput;
+                ultimoTempoTeclaInput = agora;
 
                 if (intervalo > 45) {
                     const nums = inputGuia.value.replace(/\D/g, "").slice(0, 15);
@@ -1673,46 +1590,44 @@
                     } else {
                         inputGuia.value = `${nums.slice(0, 3)}-${nums.slice(3, 11)}-${nums.slice(11)}`;
                     }
-                    bufferLeitor = inputGuia.value;
+                    bufferLeitorInput = inputGuia.value;
                 } else {
-                    bufferLeitor += (e.data || "");
+                    bufferLeitorInput += (e.data || "");
                 }
             });
 
             inputGuia.addEventListener("keydown", (e) => {
                 if (e.key === "Enter") {
                     e.preventDefault();
-                    const ehBipagem = bufferLeitor.length > 12;
-                    const valorParaProcessar = ehBipagem ? bufferLeitor : inputGuia.value;
-                    adicionarGuiaPendente(valorParaProcessar, ehBipagem, false);
-                    inputGuia.value = "";
-                    bufferLeitor = "";
+                    confirmarGuiaInputPrincipal();
                 }
             });
         }
 
-        function configurarInputCarretaPrincipal() {
-            const inputCarreta = document.getElementById("campo-carreta");
-            inputCarreta.addEventListener("keydown", (e) => {
-                if (e.key === "Enter") {
-                    e.preventDefault();
-                    adicionarCarretaLista();
-                }
-            });
-        }
-
-        function obterDataDiaSeguinte() {
+        function obterDataDiaSeguinteIso() {
             const amanha = new Date();
             amanha.setDate(amanha.getDate() + 1);
             const d = String(amanha.getDate()).padStart(2, "0");
             const m = String(amanha.getMonth() + 1).padStart(2, "0");
-            return `${d}/${m}/${amanha.getFullYear()}`;
+            return `${amanha.getFullYear()}-${m}-${d}`;
+        }
+
+        function obterDataDiaSeguinte() {
+            return formatarInputDateParaBr(obterDataDiaSeguinteIso());
+        }
+
+        function obterDataInformada() {
+            const iso = (document.getElementById("campo-data-seguinte")?.value || "").trim();
+            return iso ? formatarInputDateParaBr(iso) : obterDataDiaSeguinte();
         }
 
         function aoMudarVooTopo(select) {
             const inputCustom = document.getElementById("campo-voo-custom");
             inputCustom.style.display = select.value === "CUSTOM" ? "block" : "none";
-            if (select.value === "CUSTOM") inputCustom.focus();
+            if (select.value === "CUSTOM") {
+                inputCustom.focus();
+                centralizarElemento(inputCustom);
+            }
         }
 
         function obterVooSelecionado() {
@@ -1741,32 +1656,11 @@
             }
         }
 
-        function adicionarCarretaLista() {
-            const input = document.getElementById("campo-carreta");
-            const val = input.value.trim().toUpperCase();
-            if (!val) return;
-            if (!carretasAtuais.includes(val)) {
-                carretasAtuais.push(val);
-                salvarNoHistorico(CHAVE_HIST_CARRETAS, val);
-            }
-            input.value = "";
-            renderizarCarretasAtuais();
-        }
-
-        function removerCarretaAtual(val) {
-            carretasAtuais = carretasAtuais.filter(c => c !== val);
-            renderizarCarretasAtuais();
-        }
-
-        function renderizarCarretasAtuais() {
-            const box = document.getElementById("lista-carretas-atual");
-            if (carretasAtuais.length === 0) {
-                box.innerHTML = "";
-                return;
-            }
-            box.innerHTML = carretasAtuais.map(c =>
-                `<span class="tag-carreta">🚛 ${c} <button type="button" onclick="removerCarretaAtual('${c}')" style="border:none; background:none; color:#d93025; font-weight:bold; cursor:pointer; font-size:15px;">✕</button></span>`
-            ).join("");
+        function extrairListaCarretas(texto) {
+            return String(texto || "")
+                .split(",")
+                .map(c => c.trim().toUpperCase())
+                .filter(Boolean);
         }
 
         function formatarGuiaComSufixo(raw, permitirSufixo = false) {
@@ -1839,10 +1733,10 @@
             }
 
             const vooAtual = obterVooSelecionado();
-            const dataSeguinte = document.getElementById("campo-data-seguinte").value;
+            const dataAlvo = obterDataInformada();
             const jaNaFilaAtual = guiasPendentes.some(g => obterRaiz12(normalizarGuiaItem(g).awb) === parsed.raiz);
 
-            if (jaNaFilaAtual || guiaJaExisteNoVoo(vooAtual, dataSeguinte, parsed.raiz, idEmEdicao)) {
+            if (jaNaFilaAtual || guiaJaExisteNoVoo(vooAtual, dataAlvo, parsed.raiz, idEmEdicao)) {
                 feedbackErro();
                 mostrarToast(`⚠️ AVISO: A numeração ${parsed.raiz} já foi bipada/lançada neste voo!`, "#fff3cd", "#664d03");
                 return true;
@@ -1888,12 +1782,17 @@
         }
 
         function alternarSanfonaBarrow(id) {
-            if (barrowsAbertosIds.has(id)) {
-                barrowsAbertosIds.delete(id);
-            } else {
+            const vaiAbrir = !barrowsAbertosIds.has(id);
+            if (vaiAbrir) {
                 barrowsAbertosIds.add(id);
+            } else {
+                barrowsAbertosIds.delete(id);
             }
             renderizarBlocosPorVoo();
+            if (vaiAbrir) {
+                const itemEl = document.querySelector(`[data-registro-id="${id}"]`);
+                centralizarElemento(itemEl);
+            }
         }
 
         function carregarStorage() {
@@ -1912,6 +1811,7 @@
             localStorage.setItem(CHAVE_STORAGE_EMBARQUE, JSON.stringify(registrosEmbarque));
             renderizarBlocosPorVoo();
             sincronizarDataRelatorioPadrao();
+            sincronizarSessaoNaNuvem();
         }
 
         function salvarRegistroPallet() {
@@ -1921,17 +1821,15 @@
                 return;
             }
 
-            const dataSeguinte = document.getElementById("campo-data-seguinte").value;
+            const dataAlvo = obterDataInformada();
+            document.getElementById("campo-data-seguinte").value = formatarBrParaInputDate(dataAlvo) || obterDataDiaSeguinteIso();
+
             const barrow = document.getElementById("campo-barrow").value;
             const mercadoriaEl = document.getElementById("campo-mercadoria");
             const mercadoria = mercadoriaEl ? mercadoriaEl.value.trim().toUpperCase() : "";
 
-            const carretaDigitada = document.getElementById("campo-carreta").value.trim().toUpperCase();
-            if (carretaDigitada && !carretasAtuais.includes(carretaDigitada)) {
-                carretasAtuais.push(carretaDigitada);
-                salvarNoHistorico(CHAVE_HIST_CARRETAS, carretaDigitada);
-                document.getElementById("campo-carreta").value = "";
-            }
+            const carretas = extrairListaCarretas(document.getElementById("campo-carreta").value);
+            carretas.forEach(c => salvarNoHistorico(CHAVE_HIST_CARRETAS, c));
 
             const verificadoPor = document.getElementById("campo-verificado-por").value.trim().toUpperCase();
             if (verificadoPor) {
@@ -1958,8 +1856,8 @@
             const dadosRegistro = {
                 id: idEmEdicao || Date.now(),
                 voo,
-                data: dataSeguinte,
-                carretas: [...carretasAtuais],
+                data: dataAlvo,
+                carretas,
                 verificadoPor: verificadoPor || "N/I",
                 mercadoria,
                 guias: guiasPendentes.map(normalizarGuiaItem),
@@ -1982,13 +1880,14 @@
             salvarStorage();
 
             guiasPendentes = [];
+            document.getElementById("campo-carreta").value = "";
             if (mercadoriaEl) mercadoriaEl.value = "";
             palletsFormulario = [criarPalletObj("", "", "")];
-            renderizarCarretasAtuais();
             renderizarGuiasPendentes();
             renderizarPalletsFormulario();
             atualizarPreviewLiquido();
             feedbackSucesso();
+            centralizarElemento(document.getElementById("container-voos-separados"));
         }
 
         function editarLancamento(id) {
@@ -2000,8 +1899,7 @@
             idEmEdicao = reg.id;
 
             const selectVoo = document.getElementById("campo-voo");
-            const opcoesFixas = ["LA 3407 (BSB)", "LA 3177 (CGH)", "LA 3119 (GRU)"];
-            if (opcoesFixas.includes(reg.voo)) {
+            if (VOOS_FIXOS.includes(reg.voo)) {
                 selectVoo.value = reg.voo;
                 document.getElementById("campo-voo-custom").style.display = "none";
             } else {
@@ -2011,9 +1909,8 @@
                 customInput.value = reg.voo;
             }
 
-            carretasAtuais = [...(reg.carretas || [])];
-            renderizarCarretasAtuais();
-
+            document.getElementById("campo-data-seguinte").value = formatarBrParaInputDate(reg.data) || obterDataDiaSeguinteIso();
+            document.getElementById("campo-carreta").value = (reg.carretas || []).join(", ");
             document.getElementById("campo-verificado-por").value = reg.verificadoPor === "N/I" ? "" : reg.verificadoPor;
             document.getElementById("campo-barrow").value = reg.barrow;
 
@@ -2029,7 +1926,7 @@
 
             document.getElementById("banner-edicao").style.display = "flex";
             document.getElementById("btn-salvar-lancamento").innerText = "✅ Salvar Alterações do Voo";
-            document.getElementById("topo-formulario").scrollIntoView({ behavior: "smooth" });
+            centralizarElemento(document.getElementById("banner-edicao"));
         }
 
         function cancelarEdicao(limparCampos = true) {
@@ -2038,11 +1935,10 @@
             document.getElementById("btn-salvar-lancamento").innerText = "💾 Salvar Lançamento no Voo";
             if (limparCampos) {
                 guiasPendentes = [];
-                carretasAtuais = [];
+                document.getElementById("campo-carreta").value = "";
                 const mercadoriaEl = document.getElementById("campo-mercadoria");
                 if (mercadoriaEl) mercadoriaEl.value = "";
                 palletsFormulario = [criarPalletObj("", "", "")];
-                renderizarCarretasAtuais();
                 renderizarGuiasPendentes();
                 renderizarPalletsFormulario();
                 atualizarPreviewLiquido();
@@ -2133,21 +2029,6 @@
                                 </div>
                             </div>
 
-                            <div style="margin-bottom:10px;">
-                                <label>Bipar Etiqueta, Tirar Foto do Número ou Digitar:</label>
-                                <input type="text" class="input-bipagem inline-guia" placeholder="957-38557245-0001" maxlength="25" inputmode="numeric"
-                                    oninput="handleInputInlineGuia(this)" onkeydown="handleKeyInlineGuia(event, this)">
-
-                                <div class="grid-2" style="margin-bottom:0;">
-                                    <button type="button" class="btn btn-camera" onclick="iniciarCamera1D('${formId}')">📷 Escanear Código</button>
-                                    <button type="button" class="btn btn-ocr" onclick="abrirCameraFotoOcr('${formId}')">📸 Abrir Câmera (Foto)</button>
-                                </div>
-
-                                <div class="inline-tags-guias" data-guias="[]" style="margin-top:6px;">
-                                    <span style="color:#888; font-style:italic; font-size:12px;">Nenhuma guia bipada neste barrow.</span>
-                                </div>
-                            </div>
-
                             <div class="grid-3" style="margin-bottom:10px;">
                                 <div>
                                     <label>Barrow:</label>
@@ -2167,6 +2048,21 @@
                                         <option value="6.6">6,6 kg</option>
                                         <option value="5.5">5,5 kg</option>
                                     </select>
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom:10px;">
+                                <label>Bipar Etiqueta ou Digitar e Tocar em Add (Enter):</label>
+                                <div class="linha-acao-input">
+                                    <input type="text" class="input-bipagem inline-guia" placeholder="957-38557245-0001" maxlength="25" inputmode="numeric"
+                                        oninput="handleInputInlineGuia(this)" onkeydown="handleKeyInlineGuia(event, this)">
+                                    <button type="button" class="btn-mini-verde" onclick="confirmarGuiaInlineBotao(this)">⏎ Add</button>
+                                </div>
+
+                                <button type="button" class="btn btn-camera" onclick="iniciarCamera1D('${formId}')">📷 Escanear Código de Barras</button>
+
+                                <div class="inline-tags-guias" data-guias="[]" style="margin-top:6px;">
+                                    <span style="color:#888; font-style:italic; font-size:12px;">Nenhuma guia bipada neste barrow.</span>
                                 </div>
                             </div>
 
@@ -2238,7 +2134,7 @@
             const opcoesNovoBarrow = LISTA_BARROWS.map(b => `<option value="${b}">${b}</option>`).join("");
 
             return `
-                <div class="item-lancamento-voo">
+                <div class="item-lancamento-voo" data-registro-id="${item.id}">
                     <div class="cabecalho-barrow-sanfona" onclick="alternarSanfonaBarrow(${item.id})">
                         <div class="item-lancamento-info">
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -2342,12 +2238,26 @@
             `;
         }
 
+        function atualizarVisibilidadeSecaoBipagemTopo() {
+            const secaoBipagemTopo = document.querySelector(".secao-voos-salvos")?.previousElementSibling;
+            if (!secaoBipagemTopo || !secaoBipagemTopo.classList.contains("secao-box")) return;
+
+            const algumPainelInlineAberto = Array.from(document.querySelectorAll(".painel-add-barrow-inline"))
+                .some(painel => painel.style.display === "block");
+
+            secaoBipagemTopo.style.display = algumPainelInlineAberto ? "none" : "";
+        }
+
         function alternarPainelInline(formId) {
             const painel = document.getElementById(formId);
             if (!painel) return;
             pararCamera1D();
             const vaiAbrir = painel.style.display !== "block";
             painel.style.display = vaiAbrir ? "block" : "none";
+            atualizarVisibilidadeSecaoBipagemTopo();
+            if (vaiAbrir) {
+                centralizarElemento(painel);
+            }
         }
 
         function handleInputInlineGuia(inputEl) {
@@ -2357,6 +2267,15 @@
             } else {
                 inputEl.value = `${nums.slice(0, 3)}-${nums.slice(3, 11)}-${nums.slice(11)}`;
             }
+        }
+
+        function confirmarGuiaInlineBotao(btn) {
+            const painel = btn.closest(".painel-add-barrow-inline");
+            if (!painel) return;
+            const inputEl = painel.querySelector(".inline-guia");
+            if (!inputEl) return;
+            adicionarGuiaNoPainelInline(painel, inputEl.value, false, false);
+            inputEl.value = "";
         }
 
         function adicionarGuiaNoPainelInline(painel, codigoBruto, permitirSufixo = false, vindoDaCamera = false) {
@@ -2430,8 +2349,7 @@
             const data = painel.dataset.data;
             const barrow = painel.querySelector(".inline-barrow").value;
 
-            const carretasStr = painel.querySelector(".inline-carretas").value.trim().toUpperCase();
-            const carretas = carretasStr ? carretasStr.split(",").map(c => c.trim()).filter(Boolean) : [];
+            const carretas = extrairListaCarretas(painel.querySelector(".inline-carretas").value);
             carretas.forEach(c => salvarNoHistorico(CHAVE_HIST_CARRETAS, c));
 
             const conferente = painel.querySelector(".inline-conferente").value.trim().toUpperCase();
@@ -2466,6 +2384,8 @@
 
             registrosEmbarque.unshift(novoReg);
             salvarStorage();
+            painel.style.display = "none";
+            atualizarVisibilidadeSecaoBipagemTopo();
         }
 
         function processarLeituraDetectada(rawCode) {
@@ -2481,8 +2401,11 @@
                 contagemLeituraCandidata = 1;
             }
 
+            const statusEl = document.getElementById("status-camera-leitura");
             if (contagemLeituraCandidata < 2) {
-                definirTextoStatusCamera(`Detectado ${codigoFormatado} — confirme mais uma vez...`);
+                if (statusEl) {
+                    statusEl.innerText = `Detectado ${codigoFormatado} — confirme mais uma vez...`;
+                }
                 return;
             }
 
@@ -2507,26 +2430,15 @@
             await pararCamera1D();
 
             const overlay = document.getElementById("overlay-camera-fullscreen");
-            const tituloEl = document.getElementById("titulo-overlay-camera");
-            const leitorQrEl = document.getElementById("leitor-html5-qrcode");
-            const videoEl = document.getElementById("video-foto-ocr");
-            const miraEl = document.getElementById("mira-foto-numero");
-            const btnCapturar = document.getElementById("btn-capturar-foto-agora");
-
+            const statusEl = document.getElementById("status-camera-leitura");
             if (!overlay) return;
-
-            if (tituloEl) tituloEl.innerText = "📷 Formato 957-XXXXXXXX-XXXX (2 leituras iguais)";
-            if (videoEl) videoEl.style.display = "none";
-            if (miraEl) miraEl.style.display = "none";
-            if (btnCapturar) btnCapturar.style.display = "none";
-            if (leitorQrEl) leitorQrEl.style.display = "block";
 
             overlay.classList.add("ativa");
             contextoCameraAtual = contexto;
             leituraProcessadaNestaSessao = false;
             ultimaLeituraCandidata = "";
             contagemLeituraCandidata = 0;
-            definirTextoStatusCamera("Abrindo câmera...");
+            if (statusEl) statusEl.innerText = "Abrindo câmera...";
 
             try {
                 html5QrScanner = new Html5Qrcode("leitor-html5-qrcode", {
@@ -2543,7 +2455,7 @@
                         qrbox: function (viewfinderWidth, viewfinderHeight) {
                             return {
                                 width: Math.floor(viewfinderWidth * 0.9),
-                                height: Math.floor(viewfinderHeight * 0.45)
+                                height: Math.max(90, Math.floor(viewfinderHeight * 0.16))
                             };
                         }
                     },
@@ -2554,7 +2466,7 @@
                 );
 
                 cameraAtiva = true;
-                definirTextoStatusCamera("Aponte para o código (ex: 957385572450001)");
+                if (statusEl) statusEl.innerText = "Alinhe o código de barras na linha vermelha";
             } catch (err) {
                 alert("Erro ao acessar a câmera: " + err);
                 await pararCamera1D();
@@ -2563,29 +2475,9 @@
 
         async function pararCamera1D() {
             cameraAtiva = false;
-            modoCameraFotoAtivo = false;
             leituraProcessadaNestaSessao = false;
             ultimaLeituraCandidata = "";
             contagemLeituraCandidata = 0;
-
-            if (streamFotoOcr) {
-                try {
-                    streamFotoOcr.getTracks().forEach(track => track.stop());
-                } catch (e) { }
-                streamFotoOcr = null;
-            }
-
-            const videoEl = document.getElementById("video-foto-ocr");
-            if (videoEl) {
-                videoEl.srcObject = null;
-                videoEl.style.display = "none";
-            }
-
-            const miraEl = document.getElementById("mira-foto-numero");
-            if (miraEl) miraEl.style.display = "none";
-
-            const btnCapturar = document.getElementById("btn-capturar-foto-agora");
-            if (btnCapturar) btnCapturar.style.display = "none";
 
             if (html5QrScanner) {
                 try {
@@ -2614,28 +2506,68 @@
             toast.timer = setTimeout(() => { toast.style.display = "none"; }, 2600);
         }
 
+        function obterAudioContext() {
+            if (!audioCtxEmbarque) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtxEmbarque = new Ctx();
+            }
+            if (audioCtxEmbarque && audioCtxEmbarque.state === "suspended") {
+                audioCtxEmbarque.resume().catch(() => { });
+            }
+            return audioCtxEmbarque;
+        }
+
         function feedbackSucesso() {
-            tocarSom(880, "sine", 0.14);
-            if (navigator.vibrate) navigator.vibrate(100);
+            tocarSequenciaTons([
+                { freq: 1180, tipo: "triangle", duracao: 0.08, delay: 0, ganho: 0.65 },
+                { freq: 1620, tipo: "triangle", duracao: 0.12, delay: 0.09, ganho: 0.7 }
+            ]);
+            if (navigator.vibrate) navigator.vibrate(90);
         }
 
         function feedbackErro() {
-            tocarSom(220, "square", 0.32);
-            if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+            tocarSequenciaTons([
+                { freq: 250, tipo: "sawtooth", duracao: 0.18, delay: 0, ganho: 0.7 },
+                { freq: 175, tipo: "sawtooth", duracao: 0.24, delay: 0.21, ganho: 0.75 }
+            ]);
+            if (navigator.vibrate) navigator.vibrate([160, 70, 160, 70, 220]);
         }
 
-        function tocarSom(freq, tipo, duracao) {
+        function tocarSequenciaTons(notas) {
             try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = tipo;
-                osc.frequency.value = freq;
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + duracao);
-                osc.stop(ctx.currentTime + duracao);
+                const ctx = obterAudioContext();
+                if (!ctx) return;
+
+                const compressor = ctx.createDynamicsCompressor();
+                compressor.threshold.value = -12;
+                compressor.knee.value = 12;
+                compressor.ratio.value = 6;
+                compressor.attack.value = 0.003;
+                compressor.release.value = 0.15;
+                compressor.connect(ctx.destination);
+
+                const agora = ctx.currentTime;
+
+                notas.forEach((nota) => {
+                    const inicio = agora + (nota.delay || 0);
+                    const fim = inicio + (nota.duracao || 0.12);
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+
+                    osc.type = nota.tipo || "triangle";
+                    osc.frequency.setValueAtTime(nota.freq, inicio);
+
+                    const pico = Math.min(1.0, nota.ganho ?? 0.65);
+                    gain.gain.setValueAtTime(0.0001, inicio);
+                    gain.gain.linearRampToValueAtTime(pico, inicio + 0.012);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, fim);
+
+                    osc.connect(gain);
+                    gain.connect(compressor);
+
+                    osc.start(inicio);
+                    osc.stop(fim + 0.02);
+                });
             } catch (e) { }
         }
     </script>
