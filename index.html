@@ -253,6 +253,11 @@
             font-size: 15px;
         }
 
+        .btn-add-pallet:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
         .btn-camera {
             background: #1a73e8;
             color: #fff;
@@ -268,6 +273,23 @@
             font-weight: bold;
             cursor: pointer;
             min-height: 38px;
+        }
+
+        .btn-enviar-voo {
+            background: #16a34a;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            min-height: 38px;
+        }
+
+        .btn-enviar-voo:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
         }
 
         .btn-acao-limpa {
@@ -330,7 +352,7 @@
             cursor: pointer;
         }
 
-        /* Overlay de câmera em tela cheia com linha guia central */
+        /* Overlay de câmera em tela cheia com linha guia central e lanterna */
         .overlay-camera-fullscreen {
             display: none;
             position: fixed;
@@ -355,12 +377,30 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             padding: 12px 14px;
             background: rgba(15, 23, 42, 0.94);
             color: #ffffff;
             font-size: 13px;
             font-weight: bold;
+        }
+
+        .btn-lanterna-fullscreen {
+            background: #334155;
+            color: #ffffff;
+            border: 1px solid #64748b;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-lanterna-fullscreen.ativa {
+            background: #facc15;
+            color: #0f172a;
+            border-color: #eab308;
         }
 
         .btn-fechar-fullscreen {
@@ -372,6 +412,7 @@
             font-size: 13px;
             font-weight: bold;
             cursor: pointer;
+            white-space: nowrap;
         }
 
         .camera-fullscreen-viewport {
@@ -656,17 +697,6 @@
             border-top: 2px solid #dee2e6;
         }
 
-        .btn-enviar-planilha {
-            background: #1a73e8;
-            color: #fff;
-            font-size: 15px;
-        }
-
-        .btn-enviar-planilha:disabled {
-            opacity: 0.65;
-            cursor: not-allowed;
-        }
-
         .status-envio-planilha {
             text-align: center;
             font-size: 13px;
@@ -676,7 +706,7 @@
         }
 
         .painel-relatorio-acoes {
-            margin-top: 14px;
+            margin-top: 10px;
             background: #f8f9fa;
             border: 1px solid #dee2e6;
             border-radius: 12px;
@@ -690,7 +720,6 @@
             align-items: end;
             margin-bottom: 10px;
         }
-        
 
         @media (max-width: 540px) {
             .grid-relatorio-acao {
@@ -718,8 +747,12 @@
 <body>
     <div id="overlay-camera-fullscreen" class="overlay-camera-fullscreen">
         <div class="camera-fullscreen-topo">
-            <span>📷 Alinhe o código na linha vermelha (2 leituras iguais)</span>
-            <button type="button" class="btn-fechar-fullscreen" onclick="pararCamera1D()">⏹️ Fechar</button>
+            <span>📷 Alinhe o código na linha vermelha</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+                <button type="button" id="btn-lanterna-camera" class="btn-lanterna-fullscreen"
+                    onclick="alternarLanternaCamera()">🔦 Luz</button>
+                <button type="button" class="btn-fechar-fullscreen" onclick="pararCamera1D()">⏹️ Fechar</button>
+            </div>
         </div>
         <div class="camera-fullscreen-viewport">
             <div id="leitor-html5-qrcode"></div>
@@ -747,11 +780,11 @@
             <div class="linha-acao-input">
                 <input type="text" id="campo-codigo-sessao" placeholder="Ex: EMB-0912-LA3407"
                     onchange="aoAlterarCodigoSessao()">
-                <button type="button" class="btn-mini" onclick="puxarSessaoDaNuvem()">🔄 Puxar</button>
+                <button type="button" class="btn-mini" onclick="puxarSessaoDaNuvem(false)">🔄 Puxar</button>
                 <button type="button" class="btn-mini-neutro" onclick="gerarNovoCodigoSessao()">✨ Novo</button>
             </div>
             <div id="status-sessao-nuvem" class="status-sessao-box">
-                Mesmo código sincroniza os lançamentos entre celular e PC.
+                Mesmo código sincroniza os lançamentos automaticamente entre celular e PC.
             </div>
         </div>
 
@@ -822,7 +855,7 @@
             </div>
         </div>
 
-        <div class="secao-box">
+        <div class="secao-box" id="secao-bipagem-topo">
             <div class="secao-titulo">2. Bipagem de Guias</div>
             <label>BIPAR ETIQUETA OU DIGITAR E TOCAR EM ADICIONAR (ENTER)</label>
             <div class="linha-acao-input">
@@ -850,16 +883,11 @@
 
         <div class="secao-voos-salvos">
             <h2 style="font-size: 17px; color: #1a73e8; margin: 0 0 12px 0;">📋 Resumo Separado por Voo</h2>
+            <div id="status-envio-planilha" class="status-envio-planilha"></div>
             <div id="container-voos-separados"></div>
         </div>
 
         <div class="box-envio-planilha">
-            <button type="button" class="btn btn-enviar-planilha" id="btn-enviar-planilha"
-                onclick="enviarTudoParaPlanilha()">
-                📤 Enviar Todas as Informações para Planilha
-            </button>
-            <div id="status-envio-planilha" class="status-envio-planilha"></div>
-
             <div class="painel-relatorio-acoes">
                 <div class="grid-relatorio-acao">
                     <div>
@@ -884,6 +912,7 @@
     <script>
         const CHAVE_STORAGE_EMBARQUE = "croamis_embarque_bipagem_v4";
         const CHAVE_SESSAO_ATUAL = "croamis_sessao_atual_v1";
+        const CHAVE_VOOS_ENVIADOS = "croamis_voos_enviados_v1";
         const CHAVE_HIST_CARRETAS = "croamis_hist_carretas_v1";
         const CHAVE_HIST_CONFERENTES = "croamis_hist_conferentes_v1";
         const LISTA_BARROWS = ["BARROW 1", "BARROW 2", "BARROW 3", "BARROW 4", "BLK"];
@@ -896,8 +925,6 @@
             "LA 3408 (BSB)"
         ];
 
-        
-
         let registrosEmbarque = [];
         let guiasPendentes = [];
         let palletsFormulario = [];
@@ -908,10 +935,15 @@
 
         let html5QrScanner = null;
         let cameraAtiva = false;
+        let lanternaAtiva = false;
         let contextoCameraAtual = null;
         let leituraProcessadaNestaSessao = false;
         let ultimaLeituraCandidata = "";
         let contagemLeituraCandidata = 0;
+
+        let syncAutomaticoEmAndamento = false;
+        let envioVooEmAndamento = false;
+        let ultimoInteractionTickMs = 0;
 
         let bufferLeitorInput = "";
         let ultimoTempoTeclaInput = 0;
@@ -929,9 +961,11 @@
         }
 
         document.addEventListener("click", (e) => {
+            ultimoInteractionTickMs = Date.now();
             const alvoClicavel = e.target.closest("button, .cabecalho-barrow-sanfona");
             if (!alvoClicavel) return;
             if (alvoClicavel.closest(".overlay-camera-fullscreen")) return;
+            if (alvoClicavel.closest(".chip-check-guia")) return;
             setTimeout(() => centralizarElemento(alvoClicavel), 60);
         });
 
@@ -942,6 +976,31 @@
                     inputEl.showPicker();
                 }
             } catch (e) { }
+        }
+
+        function obterChaveVooEnviado(voo, data) {
+            return `${String(voo || "").trim().toUpperCase()}||${String(data || "").trim()}`;
+        }
+
+        function obterVoosEnviadosSessao(sessaoId) {
+            try {
+                const mapa = JSON.parse(localStorage.getItem(CHAVE_VOOS_ENVIADOS) || "{}");
+                const lista = mapa[sessaoId];
+                return Array.isArray(lista) ? lista : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function salvarVoosEnviadosSessao(sessaoId, listaChaves) {
+            try {
+                const mapa = JSON.parse(localStorage.getItem(CHAVE_VOOS_ENVIADOS) || "{}");
+                mapa[sessaoId] = Array.from(new Set((listaChaves || []).filter(Boolean)));
+                localStorage.setItem(CHAVE_VOOS_ENVIADOS, JSON.stringify(mapa));
+                return mapa[sessaoId];
+            } catch (e) {
+                return [];
+            }
         }
 
         function obterCodigoSessao() {
@@ -974,13 +1033,16 @@
 
         function aoAlterarCodigoSessao() {
             const codigo = obterCodigoSessao();
-            document.getElementById("status-sessao-nuvem").innerText = `Sessão ativa: ${codigo} (toque em Puxar se já houver dados no PC/celular)`;
+            document.getElementById("status-sessao-nuvem").innerText = `Sessão ativa: ${codigo} (sincronizando...)`;
+            puxarSessaoDaNuvem(false);
         }
 
         async function sincronizarSessaoNaNuvem() {
             const codigo = obterCodigoSessao();
             const statusEl = document.getElementById("status-sessao-nuvem");
             if (!URL_APPS_SCRIPT || URL_APPS_SCRIPT.startsWith("COLE_")) return;
+
+            const voosEnviados = obterVoosEnviadosSessao(codigo);
 
             try {
                 await fetch(URL_APPS_SCRIPT, {
@@ -991,10 +1053,11 @@
                         acao: "SALVAR_SESSAO",
                         sessaoId: codigo,
                         atualizadoEm: new Date().toISOString(),
-                        registros: registrosEmbarque
+                        registros: registrosEmbarque,
+                        voosEnviados: voosEnviados
                     })
                 });
-                const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+                const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
                 if (statusEl) {
                     statusEl.innerText = `Sessão ${codigo} sincronizada às ${hora} (${registrosEmbarque.length} lançamentos).`;
                 }
@@ -1005,40 +1068,120 @@
             }
         }
 
-        async function puxarSessaoDaNuvem() {
+        function mesclarRegistrosPreservandoConferenciaLocal(remotos, locais, setVoosEnviados) {
+            const mapaLocal = new Map();
+            (locais || []).forEach(r => {
+                if (r && r.id != null) mapaLocal.set(String(r.id), r);
+            });
+
+            const filtrados = (remotos || []).filter(r => {
+                const chave = obterChaveVooEnviado(r && r.voo, r && r.data);
+                return !setVoosEnviados.has(chave);
+            });
+
+            return filtrados.map(regRemoto => {
+                const sincronizado = sincronizarTotaisRegistro({ ...regRemoto });
+                const regLocal = mapaLocal.get(String(sincronizado.id));
+                if (!regLocal || !Array.isArray(regLocal.guias) || !Array.isArray(sincronizado.guias)) {
+                    return sincronizado;
+                }
+
+                const conferidasLocais = new Set(
+                    regLocal.guias
+                        .map(normalizarGuiaItem)
+                        .filter(g => g.conferida)
+                        .map(g => g.awb)
+                );
+
+                if (conferidasLocais.size === 0) return sincronizado;
+
+                sincronizado.guias = sincronizado.guias.map(g => {
+                    const item = normalizarGuiaItem(g);
+                    return {
+                        ...item,
+                        conferida: item.conferida || conferidasLocais.has(item.awb)
+                    };
+                });
+
+                return sincronizado;
+            });
+        }
+
+        function usuarioEstaEmAcaoCritica() {
+            if (envioVooEmAndamento || cameraAtiva || idEmEdicao !== null) return true;
+            if (Date.now() - ultimoInteractionTickMs < 1400) return true;
+
+            const ativo = document.activeElement;
+            if (ativo && ["INPUT", "TEXTAREA", "SELECT"].includes(ativo.tagName)) {
+                return true;
+            }
+
+            const algumInlineAberto = Array.from(document.querySelectorAll(".painel-add-barrow-inline"))
+                .some(p => p.style.display === "block");
+            if (algumInlineAberto) return true;
+
+            if (novosPalletsSalvosIds.size > 0 || transferenciasAbertasIds.size > 0) return true;
+
+            return false;
+        }
+
+        async function puxarSessaoDaNuvem(silencioso = false) {
+            if (syncAutomaticoEmAndamento) return;
+            if (silencioso && (document.hidden || usuarioEstaEmAcaoCritica())) return;
+
             const codigo = obterCodigoSessao();
             const statusEl = document.getElementById("status-sessao-nuvem");
             if (!URL_APPS_SCRIPT || URL_APPS_SCRIPT.startsWith("COLE_")) {
-                alert("⚠️ Configure a URL do Apps Script para sincronizar entre celular e PC.");
+                if (!silencioso) alert("⚠️ Configure a URL do Apps Script para sincronizar entre celular e PC.");
                 return;
             }
 
-            if (statusEl) statusEl.innerText = `Buscando sessão ${codigo}...`;
+            syncAutomaticoEmAndamento = true;
+            if (!silencioso && statusEl) statusEl.innerText = `Buscando sessão ${codigo}...`;
 
             try {
                 const url = `${URL_APPS_SCRIPT}?acao=BUSCAR_SESSAO&sessaoId=${encodeURIComponent(codigo)}&_=${Date.now()}`;
-                const resp = await fetch(url, { method: "GET" });
+                const resp = await fetch(url, { method: "GET", cache: "no-store" });
                 const dados = await resp.json();
 
                 if (dados && Array.isArray(dados.registros)) {
-                    registrosEmbarque = dados.registros.map(sincronizarTotaisRegistro);
-                    localStorage.setItem(CHAVE_STORAGE_EMBARQUE, JSON.stringify(registrosEmbarque));
-                    renderizarBlocosPorVoo();
-                    sincronizarDataRelatorioPadrao();
-                    feedbackSucesso();
-                    if (statusEl) {
-                        statusEl.innerText = `✅ Sessão ${codigo} carregada (${registrosEmbarque.length} lançamento(s)).`;
+                    const enviadosUnificados = salvarVoosEnviadosSessao(codigo, [
+                        ...obterVoosEnviadosSessao(codigo),
+                        ...(Array.isArray(dados.voosEnviados) ? dados.voosEnviados : [])
+                    ]);
+                    const setEnviados = new Set(enviadosUnificados);
+
+                    const mesclados = mesclarRegistrosPreservandoConferenciaLocal(
+                        dados.registros,
+                        registrosEmbarque,
+                        setEnviados
+                    );
+
+                    const mudou = JSON.stringify(mesclados) !== JSON.stringify(registrosEmbarque);
+                    if (mudou) {
+                        registrosEmbarque = mesclados;
+                        localStorage.setItem(CHAVE_STORAGE_EMBARQUE, JSON.stringify(registrosEmbarque));
+                        renderizarBlocosPorVoo();
+                        sincronizarDataRelatorioPadrao();
+                        if (!silencioso) feedbackSucesso();
                     }
-                } else {
+
+                    const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
                     if (statusEl) {
-                        statusEl.innerText = `ℹ️ Nenhum lançamento remoto encontrado para a sessão ${codigo}.`;
+                        statusEl.innerText = `✅ Sessão ${codigo} sincronizada às ${hora} (${registrosEmbarque.length} lançamento(s)).`;
                     }
+                } else if (!silencioso && statusEl) {
+                    statusEl.innerText = `ℹ️ Nenhum lançamento remoto encontrado para a sessão ${codigo}.`;
                 }
             } catch (err) {
-                feedbackErro();
-                if (statusEl) {
-                    statusEl.innerText = `⚠️ Não foi possível buscar a sessão ${codigo} automaticamente. Verifique se o doGet está publicado no Apps Script.`;
+                if (!silencioso) {
+                    feedbackErro();
+                    if (statusEl) {
+                        statusEl.innerText = `⚠️ Não foi possível buscar a sessão ${codigo} agora. Verifique sua conexão e o doGet no Apps Script.`;
+                    }
                 }
+            } finally {
+                syncAutomaticoEmAndamento = false;
             }
         }
 
@@ -1203,6 +1346,7 @@
         }
 
         function alternarNovoPalletSalvo(id) {
+            pararCamera1D();
             if (novosPalletsSalvosIds.has(id)) {
                 novosPalletsSalvosIds.delete(id);
             } else {
@@ -1211,9 +1355,96 @@
                 barrowsAbertosIds.add(id);
             }
             renderizarBlocosPorVoo();
+            atualizarVisibilidadeSecaoBipagemTopo();
             if (novosPalletsSalvosIds.has(id)) {
                 centralizarElemento(document.getElementById(`novo-pallet-box-${id}`));
             }
+        }
+
+        function atualizarVisibilidadeSecaoBipagemTopo() {
+            const secaoBipagemTopo = document.getElementById("secao-bipagem-topo");
+            if (!secaoBipagemTopo) return;
+
+            const algumPainelInlineAberto = Array.from(document.querySelectorAll(".painel-add-barrow-inline"))
+                .some(painel => painel.style.display === "block");
+            const algumNovoPalletAberto = novosPalletsSalvosIds.size > 0;
+            const ocultoPorPalletScanner = secaoBipagemTopo.dataset.ocultoPorPalletScanner === "1";
+
+            secaoBipagemTopo.style.display = (algumPainelInlineAberto || algumNovoPalletAberto || ocultoPorPalletScanner)
+                ? "none"
+                : "";
+        }
+
+        function confirmarGuiaNovoPalletBotao(btn) {
+            const painel = btn.closest(".painel-subacao");
+            if (!painel) return;
+            const inputEl = painel.querySelector(".novo-pallet-guia");
+            if (!inputEl) return;
+            adicionarGuiaNoPainelNovoPallet(painel, inputEl.value, false, false);
+            inputEl.value = "";
+        }
+
+        function handleKeyNovoPalletGuia(e, inputEl) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                const painel = inputEl.closest(".painel-subacao");
+                adicionarGuiaNoPainelNovoPallet(painel, inputEl.value, false, false);
+                inputEl.value = "";
+            }
+        }
+
+        function adicionarGuiaNoPainelNovoPallet(painel, codigoBruto, permitirSufixo = false, vindoDaCamera = false) {
+            const parsed = formatarGuiaComSufixo(codigoBruto, permitirSufixo);
+
+            if (!validarParsedGuia(parsed, permitirSufixo)) {
+                if (!vindoDaCamera) {
+                    feedbackErro();
+                    const msgErro = permitirSufixo
+                        ? "⚠️ Guia inválida! Formato esperado: 957-38557245-0001."
+                        : "⚠️ Guia incompleta ou inválida! Digite 12 caracteres (957-XXXXXXXX).";
+                    mostrarToast(msgErro, "#f8d7da", "#721c24");
+                }
+                return false;
+            }
+
+            const voo = painel.dataset.voo;
+            const data = painel.dataset.data;
+            const boxTags = painel.querySelector(".novo-pallet-tags-guias");
+            const atuais = JSON.parse(boxTags.dataset.guias || "[]").map(normalizarGuiaItem);
+
+            const jaNaFila = atuais.some(g => obterRaiz12(g.awb) === parsed.raiz);
+            if (jaNaFila || guiaJaExisteNoVoo(voo, data, parsed.raiz)) {
+                feedbackErro();
+                mostrarToast(`⚠️ AVISO: A numeração ${parsed.raiz} já foi bipada/lançada neste voo!`, "#fff3cd", "#664d03");
+                return true;
+            }
+
+            atuais.push({ awb: parsed.exibicao, conferida: false });
+            renderizarTagsNovoPallet(painel, atuais);
+            feedbackSucesso();
+            mostrarToast(`✅ Guia ${parsed.exibicao} adicionada ao pallet!`, "#d4edda", "#155724");
+            return true;
+        }
+
+        function renderizarTagsNovoPallet(painel, guiasArr) {
+            const norm = guiasArr.map(normalizarGuiaItem);
+            const box = painel.querySelector(".novo-pallet-tags-guias");
+            box.dataset.guias = JSON.stringify(norm);
+            if (!norm.length) {
+                box.innerHTML = `<span style="color:#888; font-style:italic; font-size:12px;">Nenhuma guia bipada neste pallet.</span>`;
+                return;
+            }
+            box.innerHTML = norm.map(g =>
+                `<span class="tag-guia-chip">
+                    ${g.awb} <button type="button" onclick="removerGuiaNovoPallet(this, '${g.awb}')" style="border:none; background:none; color:#d93025; font-weight:bold; cursor:pointer; font-size:15px;">✕</button>
+                </span>`
+            ).join("");
+        }
+
+        function removerGuiaNovoPallet(btn, awb) {
+            const painel = btn.closest(".painel-subacao");
+            const atuais = JSON.parse(painel.querySelector(".novo-pallet-tags-guias").dataset.guias || "[]").map(normalizarGuiaItem);
+            renderizarTagsNovoPallet(painel, atuais.filter(g => g.awb !== awb));
         }
 
         function confirmarNovoPalletNoRegistro(regId) {
@@ -1225,21 +1456,28 @@
 
             const pesoInf = parseFloat(String(painel.querySelector(".novo-pallet-peso").value).replace(",", ".")) || 0;
             const tara = painel.querySelector(".novo-pallet-tara").value;
+            const guiasNovas = JSON.parse(painel.querySelector(".novo-pallet-tags-guias")?.dataset.guias || "[]").map(normalizarGuiaItem);
 
-            if (pesoInf <= 0) {
-                alert("⚠️ Informe o peso do novo pallet (maior que 0 kg).");
+            if (pesoInf <= 0 && guiasNovas.length === 0) {
+                alert("⚠️ Informe o peso do novo pallet ou bipe ao menos uma guia.");
                 return;
             }
 
+            pararCamera1D();
             sincronizarTotaisRegistro(reg);
-            reg.pallets.push(criarPalletObj(pesoInf, tara, ""));
+            if (pesoInf > 0) {
+                reg.pallets.push(criarPalletObj(pesoInf, tara, ""));
+            }
+            if (guiasNovas.length > 0) {
+                reg.guias = [...(reg.guias || []).map(normalizarGuiaItem), ...guiasNovas];
+            }
             sincronizarTotaisRegistro(reg);
 
             novosPalletsSalvosIds.delete(regId);
             barrowsAbertosIds.add(regId);
             salvarStorage();
             feedbackSucesso();
-            mostrarToast(`✅ Novo pallet adicionado ao ${reg.barrow}!`, "#d4edda", "#155724");
+            mostrarToast(`✅ Pallet/guias adicionados ao ${reg.barrow}!`, "#d4edda", "#155724");
         }
 
         function alternarTransferencia(id) {
@@ -1333,9 +1571,10 @@
             mostrarToast(`✅ ${pesoRetirar.toFixed(1)} kg transferidos${msgGuia}!`, "#d4edda", "#155724");
         }
 
-        async function enviarTudoParaPlanilha() {
+        async function enviarVooParaPlanilha(vooNome, dataStr, btnEl) {
+            if (envioVooEmAndamento) return;
+
             const statusEl = document.getElementById("status-envio-planilha");
-            const btnEl = document.getElementById("btn-enviar-planilha");
             const codigoSessao = obterCodigoSessao();
 
             if (!URL_APPS_SCRIPT || URL_APPS_SCRIPT.startsWith("COLE_")) {
@@ -1343,40 +1582,85 @@
                 return;
             }
 
-            if (registrosEmbarque.length === 0) {
-                alert("⚠️ Não há nenhum lançamento salvo na tela para enviar!");
+            const registrosDoVoo = registrosEmbarque.filter(r => r.voo === vooNome && r.data === dataStr);
+            if (registrosDoVoo.length === 0) {
+                alert(`⚠️ Não há lançamentos salvos para o voo ${vooNome} (${dataStr}).`);
                 return;
             }
 
-            btnEl.disabled = true;
-            btnEl.innerText = "⏳ Enviando para Planilha Google...";
-            statusEl.style.color = "#1a73e8";
-            statusEl.innerText = `Sincronizando ${registrosEmbarque.length} lançamento(s)...`;
+            const confirmou = confirm(
+                `Confirmar envio do voo "${vooNome}" (${dataStr}) com ${registrosDoVoo.length} lançamento(s) para a planilha?\n\nApós a confirmação do envio pela planilha, este voo será removido automaticamente da tela no PC e no celular.`
+            );
+            if (!confirmou) return;
+
+            envioVooEmAndamento = true;
+            const textoOriginalBtn = btnEl ? btnEl.innerText : "📤 Enviar Voo";
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.innerText = "⏳ Enviando...";
+            }
+            if (statusEl) {
+                statusEl.style.color = "#1a73e8";
+                statusEl.innerText = `Enviando voo ${vooNome} (${dataStr}) para a planilha...`;
+            }
+
+            const chaveVoo = obterChaveVooEnviado(vooNome, dataStr);
+            const registrosRestantes = registrosEmbarque.filter(r => !(r.voo === vooNome && r.data === dataStr));
+            const voosEnviadosAtualizados = Array.from(new Set([...obterVoosEnviadosSessao(codigoSessao), chaveVoo]));
 
             try {
-                await fetch(URL_APPS_SCRIPT, {
+                const resp = await fetch(URL_APPS_SCRIPT, {
                     method: "POST",
-                    mode: "no-cors",
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
                     body: JSON.stringify({
-                        acao: "ENVIAR_TUDO",
+                        acao: "ENVIAR_VOO",
                         sessaoId: codigoSessao,
-                        registros: registrosEmbarque
+                        voo: vooNome,
+                        data: dataStr,
+                        registros: registrosDoVoo,
+                        registrosRestantes: registrosRestantes,
+                        voosEnviados: voosEnviadosAtualizados,
+                        atualizadoEm: new Date().toISOString()
                     })
                 });
 
+                if (!resp.ok) {
+                    throw new Error(`HTTP ${resp.status}`);
+                }
+
+                const resultado = await resp.json();
+                if (!resultado || resultado.ok !== true) {
+                    throw new Error((resultado && resultado.erro) || "A planilha não confirmou o recebimento.");
+                }
+
+                // Só remove o voo da tela após confirmação real do servidor
+                salvarVoosEnviadosSessao(codigoSessao, voosEnviadosAtualizados);
+                registrosEmbarque = registrosRestantes;
+                localStorage.setItem(CHAVE_STORAGE_EMBARQUE, JSON.stringify(registrosEmbarque));
+                renderizarBlocosPorVoo();
+                sincronizarDataRelatorioPadrao();
+                await sincronizarSessaoNaNuvem();
+
                 const horaEnvio = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
                 feedbackSucesso();
-                statusEl.style.color = "#166534";
-                statusEl.innerText = `✅ ${registrosEmbarque.length} lançamento(s) enviados com sucesso às ${horaEnvio}!`;
+                if (statusEl) {
+                    statusEl.style.color = "#166534";
+                    statusEl.innerText = `✅ Voo ${vooNome} (${dataStr}) enviado com sucesso às ${horaEnvio} e removido da tela!`;
+                }
             } catch (erro) {
                 feedbackErro();
-                statusEl.style.color = "#991b1b";
-                statusEl.innerText = "❌ Erro de conexão ao enviar para a planilha. Tente novamente.";
+                if (statusEl) {
+                    statusEl.style.color = "#991b1b";
+                    statusEl.innerText = `❌ Falha ao confirmar envio do voo ${vooNome}. O voo foi mantido na tela — verifique a internet e tente novamente.`;
+                }
+                alert(`❌ Não foi possível confirmar o envio do voo ${vooNome} para a planilha.\n\nO voo permanece na tela para não perder nenhum dado. Tente novamente quando a conexão estabilizar.`);
                 console.error(erro);
             } finally {
-                btnEl.disabled = false;
-                btnEl.innerText = "📤 Enviar Todas as Informações para Planilha";
+                envioVooEmAndamento = false;
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.innerText = textoOriginalBtn;
+                }
             }
         }
 
@@ -1564,8 +1848,13 @@
             renderizarPalletsFormulario();
             atualizarPreviewLiquido();
             sincronizarDataRelatorioPadrao();
-
             configurarInputGuiaPrincipal();
+
+            // Sincronização automática instantânea a cada 4 segundos + ao voltar para a aba
+            setInterval(() => puxarSessaoDaNuvem(true), 4000);
+            document.addEventListener("visibilitychange", () => {
+                if (!document.hidden) puxarSessaoDaNuvem(true);
+            });
         });
 
         function confirmarGuiaInputPrincipal() {
@@ -1773,6 +2062,7 @@
         }
 
         function alternarCheckGuia(registroId, awb) {
+            ultimoInteractionTickMs = Date.now();
             const reg = registrosEmbarque.find(r => r.id === registroId);
             if (!reg || !Array.isArray(reg.guias)) return;
 
@@ -1801,8 +2091,11 @@
         function carregarStorage() {
             try {
                 const salvo = localStorage.getItem(CHAVE_STORAGE_EMBARQUE);
-                registrosEmbarque = salvo ? JSON.parse(salvo) : [];
-                registrosEmbarque = registrosEmbarque.map(sincronizarTotaisRegistro);
+                const codigoSessao = obterCodigoSessao();
+                const setEnviados = new Set(obterVoosEnviadosSessao(codigoSessao));
+                registrosEmbarque = (salvo ? JSON.parse(salvo) : [])
+                    .map(sincronizarTotaisRegistro)
+                    .filter(r => !setEnviados.has(obterChaveVooEnviado(r.voo, r.data)));
             } catch (e) {
                 registrosEmbarque = [];
             }
@@ -1826,6 +2119,14 @@
 
             const dataAlvo = obterDataInformada();
             document.getElementById("campo-data-seguinte").value = formatarBrParaInputDate(dataAlvo) || obterDataDiaSeguinteIso();
+
+            // Se este voo já esteve marcado como enviado antes, libera novamente pois há novo lançamento
+            const codigoSessao = obterCodigoSessao();
+            const chaveVoo = obterChaveVooEnviado(voo, dataAlvo);
+            const enviadosAtuais = obterVoosEnviadosSessao(codigoSessao);
+            if (enviadosAtuais.includes(chaveVoo)) {
+                salvarVoosEnviadosSessao(codigoSessao, enviadosAtuais.filter(k => k !== chaveVoo));
+            }
 
             const barrow = document.getElementById("campo-barrow").value;
             const mercadoriaEl = document.getElementById("campo-mercadoria");
@@ -2002,6 +2303,11 @@
                     totalGuiasVoo += (item.guias || []).length;
                 });
 
+                const barrowsJaUsadosNoVoo = new Set(
+                    grupo.itens.map(item => String(item.barrow || "").trim().toUpperCase())
+                );
+                const primeiroBarrowLivre = LISTA_BARROWS.find(b => !barrowsJaUsadosNoVoo.has(b.toUpperCase())) || "";
+
                 const refBase = grupo.itens[0] || {};
                 const carretasBase = (refBase.carretas || []).join(", ");
                 const conferenteBase = refBase.verificadoPor && refBase.verificadoPor !== "N/I" ? refBase.verificadoPor : "";
@@ -2012,7 +2318,8 @@
                         <div class="card-voo-header">
                             <div class="card-voo-titulo">✈️ ${grupo.voo} • 📅 ${grupo.data} (${totalGuiasVoo} guias)</div>
                             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                                <button type="button" class="btn-add-barrow-voo" onclick="alternarPainelInline('${formId}')">➕ Add Barrow / Pallet</button>
+                                <button type="button" class="btn-add-barrow-voo" onclick="alternarPainelInline('${formId}')">➕ Add Barrow</button>
+                                <button type="button" class="btn-enviar-voo" onclick="enviarVooParaPlanilha('${grupo.voo}', '${grupo.data}', this)">📤 Enviar Voo</button>
                                 <button type="button" class="btn-excluir" onclick="limparVooInteiro('${grupo.voo}', '${grupo.data}')">🗑️ Limpar Voo</button>
                             </div>
                         </div>
@@ -2035,9 +2342,14 @@
                             <div class="grid-3" style="margin-bottom:10px;">
                                 <div>
                                     <label>Barrow:</label>
-                                    <select class="inline-barrow">
-                                        ${LISTA_BARROWS.map(b => `<option value="${b}">${b}</option>`).join("")}
+                                    <select class="inline-barrow" ${!primeiroBarrowLivre ? "disabled" : ""}>
+                                        ${LISTA_BARROWS.map(b => {
+                    const usado = barrowsJaUsadosNoVoo.has(b.toUpperCase());
+                    const selecionado = !usado && b === primeiroBarrowLivre ? "selected" : "";
+                    return `<option value="${b}" ${usado ? "disabled" : ""} ${selecionado}>${b}${usado ? " (já usado)" : ""}</option>`;
+                }).join("")}
                                     </select>
+                                    ${!primeiroBarrowLivre ? `<small style="color:#b91c1c; font-weight:bold; display:block; margin-top:4px;">Todos os barrows já foram adicionados neste voo.</small>` : ""}
                                 </div>
                                 <div>
                                     <label>Peso do Pallet (Kg):</label>
@@ -2070,7 +2382,7 @@
                             </div>
 
                             <div style="display:flex; gap:8px;">
-                                <button type="button" class="btn btn-add-pallet" style="margin-top:0; flex:2;" onclick="salvarBarrowInline('${formId}')">✅ Salvar Novo Barrow</button>
+                                <button type="button" class="btn btn-add-pallet" style="margin-top:0; flex:2;" ${!primeiroBarrowLivre ? "disabled" : ""} onclick="salvarBarrowInline('${formId}')">✅ Salvar Novo Barrow</button>
                                 <button type="button" class="btn-acao-limpa" style="flex:1;" onclick="alternarPainelInline('${formId}')">Fechar</button>
                             </div>
                         </div>
@@ -2103,6 +2415,7 @@
             const novoPalletAberto = novosPalletsSalvosIds.has(item.id);
             const tudoConferido = totalGuias > 0 && totalConferidas === totalGuias;
             const pallets = obterPalletsDoRegistro(item);
+            const novoPalletBoxId = `novo-pallet-box-${item.id}`;
 
             const detalhesPalletsHtml = pallets.map((p, i) => {
                 const taraTxt = p.tara ? ` • Tara ${p.tara} kg` : "";
@@ -2163,7 +2476,7 @@
                         </div>
                     </div>
 
-                    <div id="novo-pallet-box-${item.id}" class="painel-subacao ${novoPalletAberto ? "aberto" : ""}">
+                    <div id="${novoPalletBoxId}" class="painel-subacao ${novoPalletAberto ? "aberto" : ""}" data-voo="${item.voo}" data-data="${item.data}">
                         <div style="font-weight:bold; color:#334155; font-size:13px; margin-bottom:8px;">
                             Adicionar pallet neste ${item.barrow} (Pallet ${pallets.length + 1})
                         </div>
@@ -2182,6 +2495,22 @@
                                 </select>
                             </div>
                         </div>
+
+                        <div style="margin-bottom:10px;">
+                            <label>Bipar Etiqueta ou Digitar Guia deste Pallet (Opcional):</label>
+                            <div class="linha-acao-input">
+                                <input type="text" class="input-bipagem novo-pallet-guia" placeholder="957-38557245-0001" maxlength="25" inputmode="numeric"
+                                    oninput="handleInputInlineGuia(this)" onkeydown="handleKeyNovoPalletGuia(event, this)">
+                                <button type="button" class="btn-mini-verde" onclick="confirmarGuiaNovoPalletBotao(this)">⏎ Add</button>
+                            </div>
+
+                            <button type="button" class="btn btn-camera" onclick="iniciarCamera1D('${novoPalletBoxId}')">📷 Escanear Código de Barras</button>
+
+                            <div class="novo-pallet-tags-guias" data-guias="[]" style="margin-top:6px;">
+                                <span style="color:#888; font-style:italic; font-size:12px;">Nenhuma guia bipada neste pallet.</span>
+                            </div>
+                        </div>
+
                         <div style="display:flex; gap:8px;">
                             <button type="button" class="btn btn-add-pallet" style="margin-top:0; padding:9px; min-height:38px; font-size:13px;"
                                 onclick="confirmarNovoPalletNoRegistro(${item.id})">
@@ -2242,25 +2571,45 @@
         }
 
         function atualizarVisibilidadeSecaoBipagemTopo() {
-            const secaoBipagemTopo = document.querySelector(".secao-voos-salvos")?.previousElementSibling;
-            if (!secaoBipagemTopo || !secaoBipagemTopo.classList.contains("secao-box")) return;
+            const secaoBipagemTopo = document.getElementById("secao-bipagem-topo");
+            if (!secaoBipagemTopo) return;
 
             const algumPainelInlineAberto = Array.from(document.querySelectorAll(".painel-add-barrow-inline"))
                 .some(painel => painel.style.display === "block");
+            const ocultoPorPalletScanner = secaoBipagemTopo.dataset.ocultoPorPalletScanner === "1";
 
-            secaoBipagemTopo.style.display = algumPainelInlineAberto ? "none" : "";
+            secaoBipagemTopo.style.display = (algumPainelInlineAberto || ocultoPorPalletScanner) ? "none" : "";
         }
 
         function alternarPainelInline(formId) {
             const painel = document.getElementById(formId);
             if (!painel) return;
             pararCamera1D();
-            const vaiAbrir = painel.style.display !== "block";
-            painel.style.display = vaiAbrir ? "block" : "none";
-            atualizarVisibilidadeSecaoBipagemTopo();
-            if (vaiAbrir) {
-                centralizarElemento(painel);
+
+            const jaEstavaAberto = painel.style.display === "block";
+
+            // Fecha outros painéis inline abertos
+            document.querySelectorAll(".painel-add-barrow-inline").forEach(p => {
+                p.style.display = "none";
+            });
+
+            if (!jaEstavaAberto) {
+                // Fecha todos os barrows e subpainéis abertos ao adicionar novo barrow
+                barrowsAbertosIds.clear();
+                novosPalletsSalvosIds.clear();
+                transferenciasAbertasIds.clear();
+                renderizarBlocosPorVoo();
+
+                const painelAtualizado = document.getElementById(formId);
+                if (painelAtualizado) {
+                    painelAtualizado.style.display = "block";
+                    centralizarElemento(painelAtualizado);
+                }
+            } else {
+                renderizarBlocosPorVoo();
             }
+
+            atualizarVisibilidadeSecaoBipagemTopo();
         }
 
         function handleInputInlineGuia(inputEl) {
@@ -2350,7 +2699,18 @@
 
             const voo = painel.dataset.voo;
             const data = painel.dataset.data;
-            const barrow = painel.querySelector(".inline-barrow").value;
+            const barrowSelect = painel.querySelector(".inline-barrow");
+            const barrow = barrowSelect ? barrowSelect.value : "";
+
+            const barrowJaExiste = registrosEmbarque.some(r =>
+                r.voo === voo &&
+                r.data === data &&
+                String(r.barrow || "").trim().toUpperCase() === String(barrow || "").trim().toUpperCase()
+            );
+            if (!barrow || barrowJaExiste) {
+                alert(`⚠️ O ${barrow || "barrow selecionado"} já foi adicionado neste voo.`);
+                return;
+            }
 
             const carretas = extrairListaCarretas(painel.querySelector(".inline-carretas").value);
             carretas.forEach(c => salvarNoHistorico(CHAVE_HIST_CARRETAS, c));
@@ -2415,9 +2775,16 @@
             let encerrouLeitura = false;
             if (contextoCameraAtual === "topo") {
                 encerrouLeitura = adicionarGuiaPendente(codigoFormatado, true, true);
+            } else if (contextoCameraAtual && contextoCameraAtual.startsWith("novo-pallet-box-")) {
+                const painelPallet = document.getElementById(contextoCameraAtual);
+                if (painelPallet) {
+                    encerrouLeitura = adicionarGuiaNoPainelNovoPallet(painelPallet, codigoFormatado, true, true);
+                }
             } else if (contextoCameraAtual) {
                 const painel = document.getElementById(contextoCameraAtual);
-                if (painel) encerrouLeitura = adicionarGuiaNoPainelInline(painel, codigoFormatado, true, true);
+                if (painel) {
+                    encerrouLeitura = adicionarGuiaNoPainelInline(painel, codigoFormatado, true, true);
+                }
             }
 
             if (encerrouLeitura) {
@@ -2429,18 +2796,57 @@
             }
         }
 
+        async function alternarLanternaCamera() {
+            const btn = document.getElementById("btn-lanterna-camera");
+            try {
+                const videoEl = document.querySelector("#leitor-html5-qrcode video");
+                const track = videoEl && videoEl.srcObject && videoEl.srcObject.getVideoTracks()[0];
+                if (!track) {
+                    alert("Aguarde a câmera abrir para ligar a luz.");
+                    return;
+                }
+                const caps = typeof track.getCapabilities === "function" ? track.getCapabilities() : {};
+                if (!caps.torch) {
+                    alert("Este celular ou navegador não permite controlar a lanterna pela câmera web.");
+                    return;
+                }
+                const novoEstado = !lanternaAtiva;
+                await track.applyConstraints({ advanced: [{ torch: novoEstado }] });
+                lanternaAtiva = novoEstado;
+                if (btn) {
+                    btn.classList.toggle("ativa", novoEstado);
+                    btn.innerText = novoEstado ? "🔦 Luz: ON" : "🔦 Luz";
+                }
+            } catch (e) {
+                alert("Não foi possível acionar a lanterna neste aparelho.");
+            }
+        }
+
         async function iniciarCamera1D(contexto) {
             await pararCamera1D();
 
             const overlay = document.getElementById("overlay-camera-fullscreen");
             const statusEl = document.getElementById("status-camera-leitura");
+            const btnLanterna = document.getElementById("btn-lanterna-camera");
             if (!overlay) return;
 
             overlay.classList.add("ativa");
             contextoCameraAtual = contexto;
+
+            const secaoBipagemTopo = document.getElementById("secao-bipagem-topo");
+            if (secaoBipagemTopo && contexto && contexto.startsWith("novo-pallet-box-")) {
+                secaoBipagemTopo.dataset.ocultoPorPalletScanner = "1";
+                atualizarVisibilidadeSecaoBipagemTopo();
+            }
+
             leituraProcessadaNestaSessao = false;
             ultimaLeituraCandidata = "";
             contagemLeituraCandidata = 0;
+            lanternaAtiva = false;
+            if (btnLanterna) {
+                btnLanterna.classList.remove("ativa");
+                btnLanterna.innerText = "🔦 Luz";
+            }
             if (statusEl) statusEl.innerText = "Abrindo câmera...";
 
             try {
@@ -2454,11 +2860,11 @@
                 await html5QrScanner.start(
                     { facingMode: "environment" },
                     {
-                        fps: 15,
+                        fps: 18,
                         qrbox: function (viewfinderWidth, viewfinderHeight) {
                             return {
-                                width: Math.floor(viewfinderWidth * 0.9),
-                                height: Math.max(90, Math.floor(viewfinderHeight * 0.16))
+                                width: Math.floor(viewfinderWidth * 0.92),
+                                height: Math.max(95, Math.floor(viewfinderHeight * 0.18))
                             };
                         }
                     },
@@ -2478,12 +2884,24 @@
 
         async function pararCamera1D() {
             cameraAtiva = false;
+            lanternaAtiva = false;
             leituraProcessadaNestaSessao = false;
             ultimaLeituraCandidata = "";
             contagemLeituraCandidata = 0;
 
+            const btnLanterna = document.getElementById("btn-lanterna-camera");
+            if (btnLanterna) {
+                btnLanterna.classList.remove("ativa");
+                btnLanterna.innerText = "🔦 Luz";
+            }
+
             if (html5QrScanner) {
                 try {
+                    const videoEl = document.querySelector("#leitor-html5-qrcode video");
+                    const track = videoEl && videoEl.srcObject && videoEl.srcObject.getVideoTracks()[0];
+                    if (track && typeof track.applyConstraints === "function") {
+                        await track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => { });
+                    }
                     if (html5QrScanner.isScanning) {
                         await html5QrScanner.stop();
                     }
@@ -2496,6 +2914,13 @@
             if (overlay) {
                 overlay.classList.remove("ativa");
             }
+
+            const secaoBipagemTopo = document.getElementById("secao-bipagem-topo");
+            if (secaoBipagemTopo && secaoBipagemTopo.dataset.ocultoPorPalletScanner === "1") {
+                delete secaoBipagemTopo.dataset.ocultoPorPalletScanner;
+                atualizarVisibilidadeSecaoBipagemTopo();
+            }
+
             contextoCameraAtual = null;
         }
 
@@ -2575,7 +3000,5 @@
         }
     </script>
 </body>
-
-<!-- v2 -->
 
 </html>
